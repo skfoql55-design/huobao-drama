@@ -178,6 +178,11 @@
               <span v-if="selectedStyleDesc" class="field-hint">{{ selectedStyleDesc }}</span>
             </label>
             <label class="field">
+              <span class="field-label">{{ t('genre.label') }}</span>
+              <BaseSelect v-model="form.genre" :options="genreOptions" :searchable="false" />
+              <span class="field-hint">{{ t('genre.hint') }}</span>
+            </label>
+            <label class="field">
               <span class="field-label">{{ t('index.createDialog.aspectRatio') }}</span>
               <BaseSelect v-model="form.aspect_ratio" :options="aspectRatioOptions" :placeholder="t('index.createDialog.aspectRatioPlaceholder')" :searchable="false" />
               <span class="field-hint">{{ t('index.createDialog.aspectRatioHint') }}</span>
@@ -219,6 +224,7 @@ import {
 import { dramaAPI, stylePresetAPI } from '~/composables/useApi'
 import { thumbOf, thumbFallback } from '~/composables/useMedia'
 import BaseSelect from '~/components/BaseSelect.vue'
+import { useGenreOptions } from '~/composables/genres'
 import { startTour, autoTour } from '~/composables/useTour'
 
 const { t, locale } = useI18n()
@@ -249,7 +255,8 @@ const sortOptions = computed(() => ([
 const activeMenuId = ref(null)
 const dramaToDelete = ref(null)
 const deletingDrama = ref(false)
-const form = ref({ title: '', style: '', aspect_ratio: '16:9' })
+const form = ref({ title: '', style: '', genre: '', aspect_ratio: '16:9' })
+const genreOptions = useGenreOptions()
 const stylePresets = ref([])
 const styleSelectOptions = computed(() => stylePresets.value.map(p => ({ label: p.name, value: p.value })))
 const selectedStyleDesc = computed(() => stylePresets.value.find(p => p.value === form.value.style)?.description || '')

@@ -5,7 +5,7 @@
 import { createTool } from '@mastra/core/tools'
 import { z } from 'zod'
 import { db, schema } from '../../db/index.js'
-import { eq } from 'drizzle-orm'
+import { and, eq, isNull } from 'drizzle-orm'
 import { now } from '../../utils/response.js'
 import { getEpisodeId } from '../context.js'
 import { getBannedWords, applyBannedWords } from '../../services/app-settings.js'
@@ -23,6 +23,37 @@ save_script 会再次检查：有替换词的会被自动替换，无替换词�
   }
 }
 
+const PREVIOUS_ENDING_MAX_CHARS = 800
+
+/** Last scene of a screenplay (from its final "## " scene header), capped for prompt size. */
+export function lastSceneOf(script: string): string {
+  const text = script.trim()
+  const idx = text.lastIndexOf('\n## ')
+  const tail = idx >= 0 ? text.slice(idx + 1) : text
+  return tail.length > PREVIOUS_ENDING_MAX_CHARS ? tail.slice(-PREVIOUS_ENDING_MAX_CHARS) : tail
+}
+
+/**
+ * Series context for the rewriter: project genre, episode position, and how the previous
+ * episode ended, so the skill can apply genre structure, open on the last cliffhanger and
+ * end on a new one. Fields are omitted when unknown.
+ */
+async function seriesContext(ep: typeof schema.episodes.$inferSelect) {
+  const [drama] = await db.select().from(schema.dramas).where(eq(schema.dramas.id, ep.dramaId))
+  const siblings = await db.select().from(schema.episodes)
+    .where(and(eq(schema.episodes.dramaId, ep.dramaId), isNull(schema.episodes.deletedAt)))
+  const previous = siblings
+    .filter(e => e.episodeNumber < ep.episodeNumber)
+    .sort((a, b) => b.episodeNumber - a.episodeNumber)[0]
+  const previousScript = previous?.scriptContent?.trim()
+  return {
+    ...(drama?.genre ? { genre: drama.genre } : {}),
+    episode_number: ep.episodeNumber,
+    episode_count: siblings.length,
+    ...(previousScript ? { previous_episode_ending: lastSceneOf(previousScript) } : {}),
+  }
+}
+
 const readEpisodeScript = createTool({
   id: 'read_episode_script',
   description: 'Read the script content of the current episode.',
@@ -35,7 +66,7 @@ const readEpisodeScript = createTool({
     if (!ep) return { error: `Episode not found (id=${episodeId})` }
     const content = ep.content || ep.scriptContent
     if (!content) return { error: `Episode has no content (id=${episodeId})` }
-    return { content, word_count: content.length, episode_id: episodeId, ...bannedWordsPayload() }
+    return { content, word_count: content.length, episode_id: episodeId, ...(await seriesContext(ep)), ...bannedWordsPayload() }
   },
 })
 

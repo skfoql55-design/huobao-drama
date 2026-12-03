@@ -987,5 +987,16 @@
         "desc": "Click this \"?\" button to replay this page's guide. Happy creating!"
       }
     }
+  },
+  "genre": {
+    "label": "Genre",
+    "none": "Not set (general structure)",
+    "romance": "Romance",
+    "revenge": "Revenge",
+    "thriller": "Thriller · Mystery",
+    "fantasy": "Fantasy · Regression",
+    "comedy": "Comedy",
+    "family": "Family · Drama",
+    "hint": "The AI shapes each episode's structure and cliffhanger to the genre"
   }
 }

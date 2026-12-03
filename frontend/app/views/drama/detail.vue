@@ -10,6 +10,9 @@
       <div class="head-info">
         <h1 class="page-title">{{ drama.title }}</h1>
         <span v-if="drama.style" class="tag tag-accent">{{ drama.style }}</span>
+        <div class="head-genre" :title="t('genre.hint')">
+          <BaseSelect :model-value="drama.genre || ''" :options="genreOptions" :searchable="false" @update:model-value="setGenre" />
+        </div>
         <div class="page-meta">
           <span class="meta-item">
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
@@ -569,11 +572,25 @@ import { toastError } from '~/composables/useToast'
 import { useI18n } from 'vue-i18n'
 import { dramaAPI, episodeAPI, characterAPI, sceneAPI, propAPI, uploadAPI } from '~/composables/useApi'
 import BaseSelect from '~/components/BaseSelect.vue'
+import { useGenreOptions } from '~/composables/genres'
 
 const { t, locale } = useI18n()
 
 const route = useRoute()
 const drama = ref(null)
+const genreOptions = useGenreOptions()
+
+async function setGenre(genre) {
+  if (!drama.value || (drama.value.genre || '') === genre) return
+  const prev = drama.value.genre
+  drama.value.genre = genre
+  try {
+    await dramaAPI.update(dramaId, { genre })
+  } catch (e) {
+    drama.value.genre = prev
+    toastError(e)
+  }
+}
 const dramaId = Number(route.params.id)
 const addDialog = ref(false)
 const creatingEpisode = ref(false)
@@ -1681,4 +1698,5 @@ onMounted(load)
   .dialog-foot { flex-wrap: wrap; gap: 10px; }
   .dialog-foot-copy { display: none; }
 }
+.head-genre { min-width: 150px; max-width: 200px; }
 </style>

@@ -71,3 +71,47 @@ test('all localized skills use read, model rewrite, save without requesting a se
     assert.ok(skill.indexOf('read_episode_script') < skill.indexOf('save_script'), file)
   }
 })
+
+test('read_episode_script returns genre, episode position and the previous episode ending', async () => {
+  const series = db.insert(schema.dramas).values({
+    title: 'Series context', genre: 'revenge', createdAt: timestamp, updatedAt: timestamp,
+  }).returning().get()
+  const add = (episodeNumber: number, scriptContent: string | null) => db.insert(schema.episodes).values({
+    dramaId: series.id, episodeNumber, title: `${episodeNumber}화`, content: '원문', scriptContent,
+    createdAt: timestamp, updatedAt: timestamp,
+  }).returning().get()
+  const firstEp = add(1, '## S01 | 실내 · 사무실 | 아침\n지수가 서류를 본다.\n\n## S02 | 실내 · 회의실 | 오후\n민준: 그 서류, 누가 줬어?')
+  const second = add(2, null)
+
+  const ctx = (id: number) => { const rc = new RequestContext(); rc.set('episodeId', id); return { requestContext: rc } }
+  const result = await scriptTools.readEpisodeScript.execute!({}, ctx(second.id)) as Record<string, unknown>
+  assert.equal(result.genre, 'revenge')
+  assert.equal(result.episode_number, 2)
+  assert.equal(result.episode_count, 2)
+  assert.equal(result.previous_episode_ending, '## S02 | 실내 · 회의실 | 오후\n민준: 그 서류, 누가 줬어?')
+
+  const first = await scriptTools.readEpisodeScript.execute!({}, ctx(firstEp.id)) as Record<string, unknown>
+  assert.equal(first.episode_number, 1)
+  assert.ok(!('previous_episode_ending' in first))
+})
+
+test('lastSceneOf keeps the final scene and caps its length', async () => {
+  const { lastSceneOf } = await import('../src/agents/tools/script-tools.ts')
+  assert.equal(lastSceneOf('## S01 | 실외 · 거리 | 밤\n비가 내린다.'), '## S01 | 실외 · 거리 | 밤\n비가 내린다.')
+  assert.equal(lastSceneOf('## S01 | a | b\nx\n## S02 | c | d\ny\n'), '## S02 | c | d\ny')
+  assert.equal(lastSceneOf('## S01 | a | b\n' + '가'.repeat(2000)).length, 800)
+})
+
+test('Korean rewriter skill and prompt carry beat markers, hook, cliffhanger and every genre key', async () => {
+  // Must match frontend/app/composables/genres.ts GENRE_KEYS.
+  const GENRE_KEYS = ['romance', 'revenge', 'thriller', 'fantasy', 'comedy', 'family']
+  const skill = readFileSync(new URL('../workspace/skills/script-rewriter/SKILL.ko.md', import.meta.url), 'utf8')
+  const prompt = readFileSync(new URL('../workspace/prompts/script_rewriter.ko.md', import.meta.url), 'utf8')
+  for (const marker of ['【오프닝】', '【발단】', '【클라이맥스】', '【마무리】']) {
+    assert.ok(skill.includes(marker), marker)
+    assert.ok(prompt.includes(marker), marker)
+  }
+  for (const key of GENRE_KEYS) assert.ok(skill.includes(`\`${key}\``), key)
+  for (const field of ['genre', 'episode_number', 'previous_episode_ending']) assert.ok(skill.includes(field), field)
+  assert.match(skill, /클리프행어/)
+})
