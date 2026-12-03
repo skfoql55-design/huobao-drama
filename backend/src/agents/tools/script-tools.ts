@@ -88,14 +88,10 @@ const rewriteToScreenplay = createTool({
     return {
       ...bannedWordsPayload(),
       source_content: source,
-      instruction: `请将 source_content 中的原始内容改写为格式化剧本。
-
-格式规范：
-- 场景头：## S编号 | 内景/外景 · 地点 | 时间段
-- 动作描写：自然段落，不包含镜头语言
-- 对白：角色名：（状态/表情）台词内容
-- 每个场景 30-60 秒内容
-
+      ...(await seriesContext(ep)),
+      // Language-neutral on purpose: the localized system prompt and script-rewriter skill
+      // define the scene-header/dialogue format, beat markers, hook and cliffhanger rules.
+      instruction: `Rewrite source_content into a formatted screenplay. Follow the system prompt and the script-rewriter skill exactly: beat markers, scene-header and dialogue format, opening hook, ending cliffhanger, and the genre table when genre is present. If previous_episode_ending is present, open by picking up that ending without a recap. Never invent events that are not in source_content. Write in the content language of the system prompt.
 ${instructions || ''}`,
     }
   },

@@ -128,3 +128,21 @@ test('every localized rewriter skill and prompt carries its beat markers, cliffh
     assert.match(skill, cliffhanger, `SKILL${suffix}`)
   }
 })
+
+test('rewrite_to_screenplay also returns series context and no hardcoded Chinese format', async () => {
+  const series = db.insert(schema.dramas).values({
+    title: 'Rewrite tool context', genre: 'thriller', createdAt: timestamp, updatedAt: timestamp,
+  }).returning().get()
+  const add = (episodeNumber: number, scriptContent: string | null) => db.insert(schema.episodes).values({
+    dramaId: series.id, episodeNumber, title: `${episodeNumber}화`, content: '원문', scriptContent,
+    createdAt: timestamp, updatedAt: timestamp,
+  }).returning().get()
+  add(1, '## S01 | 실내 · 카페 | 낮\n차유경: (웃으며) 궁금한 게 많네요.')
+  const second = add(2, null)
+  const rc = new RequestContext(); rc.set('episodeId', second.id)
+  const result = await scriptTools.rewriteToScreenplay.execute!({}, { requestContext: rc }) as Record<string, unknown>
+  assert.equal(result.genre, 'thriller')
+  assert.equal(result.episode_number, 2)
+  assert.equal(result.previous_episode_ending, '## S01 | 실내 · 카페 | 낮\n차유경: (웃으며) 궁금한 게 많네요.')
+  assert.doesNotMatch(String(result.instruction), /内景|外景/)
+})
