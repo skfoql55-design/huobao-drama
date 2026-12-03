@@ -5,10 +5,10 @@
       <div class="topbar-left">
         <button class="brand" @click="navigateTo('/')">
           <div class="brand-mark">
-            <img v-if="showBrandImage" :src="brandLogo" alt="火宝短剧" class="brand-logo" @error="showBrandImage = false" />
+            <img v-if="showBrandImage" :src="brandLogo" :alt="t('app.title')" class="brand-logo" @error="showBrandImage = false" />
             <span v-else class="brand-fallback">火</span>
           </div>
-          <span class="brand-name">火宝短剧</span>
+          <span class="brand-name">{{ t('app.title') }}</span>
         </button>
       </div>
 

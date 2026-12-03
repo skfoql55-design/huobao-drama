@@ -29,14 +29,27 @@ const STEP_LABELS: Record<string, Record<string, string>> = {
     saving_storyboards: 'Saving storyboard batch…',
     updating_storyboard: 'Updating storyboard prompt…',
   },
+  ko: {
+    initializing: '모델에 연결하는 중…',
+    reading_script: '대본 내용을 읽는 중…',
+    saving_script: '포맷된 대본을 저장하는 중…',
+    reading_assets: '기존 에셋 데이터를 읽는 중…',
+    saving_characters: '캐릭터를 병합 저장하는 중…',
+    saving_scenes: '장면을 병합 저장하는 중…',
+    saving_props: '주요 소품을 병합 저장하는 중…',
+    reading_storyboard_context: '대본과 에셋 컨텍스트를 읽는 중…',
+    saving_storyboards: '스토리보드를 배치별로 저장하는 중…',
+    updating_storyboard: '스토리보드 프롬프트를 업데이트하는 중…',
+  },
 }
 
 function formatStepLabel(step: string, shotCount?: number): string {
-  const lang = String(i18n.global.locale.value || 'zh').startsWith('zh') ? 'zh' : 'en'
+  const uiLocale = String(i18n.global.locale.value || 'zh')
+  const lang = uiLocale.startsWith('zh') ? 'zh' : uiLocale.startsWith('ko') ? 'ko' : 'en'
   const dict = STEP_LABELS[lang] || STEP_LABELS.en
   const base = dict[step] || step
   if (step === 'saving_storyboards' && shotCount) {
-    return lang === 'zh' ? `${base}（本批 ${shotCount} 镜）` : `${base} (${shotCount} shots)`
+    return lang === 'zh' ? `${base}（本批 ${shotCount} 镜）` : lang === 'ko' ? `${base} (이번 배치 ${shotCount}샷)` : `${base} (${shotCount} shots)`
   }
   return base
 }
@@ -112,7 +125,7 @@ export function useAgent() {
         } else if (eventName === 'tool-result') {
           if (parsed?.refreshHint) onProgressRefresh?.()
         } else if (eventName === 'error') {
-          throw new Error(parsed?.message || 'Agent 执行失败')
+          throw new Error(parsed?.message || (String(i18n.global.locale.value || 'zh').startsWith('zh') ? 'Agent 执行失败' : String(i18n.global.locale.value || '').startsWith('ko') ? 'Agent 실행 실패' : 'Agent execution failed'))
         } else if (eventName === 'done') {
           finishedOk = true
           if (parsed?.cost) finalCost = parsed.cost

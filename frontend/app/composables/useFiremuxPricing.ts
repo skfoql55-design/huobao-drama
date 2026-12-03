@@ -1,5 +1,6 @@
 import { ref } from 'vue'
 import { aiConfigAPI } from './useApi'
+import { i18n } from './i18n'
 
 export interface FiremuxPricingModel {
   name: string
@@ -142,6 +143,18 @@ export function formatCostPair(usd: number, cny?: number, rate?: number): string
   return `${formatUsd(usd)} (≈${formatCny(effectiveCny)})`
 }
 
+const uiLocale = () => String(i18n.global.locale?.value || 'zh')
+/** 图片单价后缀（按界面语言） */
+function perImageSuffix(): string {
+  const l = uiLocale()
+  return l.startsWith('zh') ? '/张' : l.startsWith('ko') ? '/장' : '/image'
+}
+/** 图片数量量词（按界面语言） */
+function imageCountUnit(): string {
+  const l = uiLocale()
+  return l.startsWith('zh') ? ' 张' : l.startsWith('ko') ? '장' : ' image(s)'
+}
+
 export function formatFiremuxUnitBadge(model?: string | null): string {
   const spec = getFiremuxModelSpec(model)
   if (!spec) return ''
@@ -156,9 +169,9 @@ export function formatFiremuxUnitBadge(model?: string | null): string {
     const cfg = spec.pricing_config || {}
     if (cfg.billingMode === 'matrix_unit' && cfg.prices) {
       const unit = lookupCI(cfg.prices, String(cfg.defaults?.quality || 'medium')) ?? spec.price ?? 0
-      return `${formatUsd(unit * discount)}/张`
+      return `${formatUsd(unit * discount)}${perImageSuffix()}`
     }
-    if (spec.price) return `${formatUsd(spec.price * discount)}/张`
+    if (spec.price) return `${formatUsd(spec.price * discount)}${perImageSuffix()}`
     return ''
   }
   if (spec.service_type === 'video') {
@@ -200,7 +213,7 @@ export function estimateFiremuxImageCost(
     usd,
     cny,
     label: formatCostPair(usd, cny, rate),
-    breakdown: `${count} 张 × ${formatUsd(unit * discount)}/张`,
+    breakdown: `${count}${imageCountUnit()} × ${formatUsd(unit * discount)}${perImageSuffix()}`,
   }
 }
 

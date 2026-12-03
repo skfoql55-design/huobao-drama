@@ -11,6 +11,7 @@ import { i18n } from '~/composables/i18n'
 
 const t = (key: string, params?: Record<string, unknown>) => i18n.global.t(key, params)
 const isZhLocale = () => String(i18n.global.locale?.value || 'zh').startsWith('zh')
+const isKoLocale = () => String(i18n.global.locale?.value || '').startsWith('ko')
 
 /** 内容审核特征（全站复用） */
 export const MODERATION_RE = /sensitive|moderation|真人|人脸|real[\s_-]?person|审核|内容.*(违规|不合规|未通过)|content[\s_-]?policy|risk[\s_-]?control|violation|blocked/i
@@ -109,6 +110,7 @@ export function parseErrorDetail(err: unknown, opts?: { fallback?: string }): Pa
   }
 
   const zh = isZhLocale()
+  const ko = isKoLocale()
   const { httpStatus, code, type, extractedMessage } = extractUpstreamParts(raw)
   const displayCode = code || (httpStatus ? `HTTP ${httpStatus}` : '') || type
   const detailText = extractedMessage && httpStatus
@@ -120,7 +122,7 @@ export function parseErrorDetail(err: unknown, opts?: { fallback?: string }): Pa
       summary: t('errors.network'),
       detail: raw,
       code: displayCode,
-      hint: zh ? '请检查网络连接或确认后端服务正常运行。' : 'Check network connectivity and backend server status.',
+      hint: zh ? '请检查网络连接或确认后端服务正常运行。' : ko ? '네트워크 연결을 확인하거나 백엔드 서비스가 정상 실행 중인지 확인하세요.' : 'Check network connectivity and backend server status.',
     }
   }
   if (err instanceof SyntaxError || NONJSON_RE.test(raw)) {
@@ -128,7 +130,7 @@ export function parseErrorDetail(err: unknown, opts?: { fallback?: string }): Pa
       summary: t('errors.server'),
       detail: raw,
       code: displayCode,
-      hint: zh ? '上游网关返回了非标准响应，建议稍后重试或检查 Base URL 配置。' : 'Upstream returned invalid JSON. Retry or verify Base URL.',
+      hint: zh ? '上游网关返回了非标准响应，建议稍后重试或检查 Base URL 配置。' : ko ? '업스트림 게이트웨이가 비표준 응답을 반환했습니다. 잠시 후 다시 시도하거나 Base URL 설정을 확인하세요.' : 'Upstream returned invalid JSON. Retry or verify Base URL.',
     }
   }
   if (MODERATION_RE.test(raw)) {
@@ -145,12 +147,16 @@ export function parseErrorDetail(err: unknown, opts?: { fallback?: string }): Pa
     return {
       summary: zh
         ? `参考素材链接不可达${fieldNote}，上游无法拉取参考图/媒体`
-        : `Reference media URL unreachable${fieldNote}`,
+        : ko
+          ? `참조 소재 링크에 접근할 수 없습니다${fieldNote}. 업스트림에서 참조 이미지/미디어를 가져오지 못했습니다`
+          : `Reference media URL unreachable${fieldNote}`,
       detail: detailText,
       code: displayCode,
       hint: zh
         ? '上游模型拉取参考素材超时或被拦截。建议重试、减少参考图数量，或在「设置 → 存储位置」配置稳定图床/云存储中转。'
-        : 'Upstream model failed to fetch reference media. Retry, reduce references, or configure S3 media relay in Settings.',
+        : ko
+          ? '업스트림 모델이 참조 소재를 가져오는 중 시간이 초과되었거나 차단되었습니다. 다시 시도하거나 참조 이미지 수를 줄이거나, 「설정 → 저장 위치」에서 안정적인 이미지 호스팅/클라우드 스토리지 중계를 설정하세요.'
+          : 'Upstream model failed to fetch reference media. Retry, reduce references, or configure S3 media relay in Settings.',
     }
   }
   if (AUTH_RE.test(raw)) {
@@ -158,7 +164,7 @@ export function parseErrorDetail(err: unknown, opts?: { fallback?: string }): Pa
       summary: t('errors.auth'),
       detail: detailText,
       code: displayCode,
-      hint: zh ? '请前往「设置 → AI 服务」核对 API Key 与渠道权限。' : 'Verify API Key and provider permissions in Settings.',
+      hint: zh ? '请前往「设置 → AI 服务」核对 API Key 与渠道权限。' : ko ? '「설정 → AI 서비스」에서 API Key와 채널 권한을 확인하세요.' : 'Verify API Key and provider permissions in Settings.',
     }
   }
   if (RATELIMIT_RE.test(raw)) {
@@ -166,7 +172,7 @@ export function parseErrorDetail(err: unknown, opts?: { fallback?: string }): Pa
       summary: t('errors.rateLimit'),
       detail: detailText,
       code: displayCode,
-      hint: zh ? '当前通道触发限流或余额不足，请稍后重试、降低并发数或检查账户额度。' : 'Rate limited or insufficient balance. Retry later or check quota.',
+      hint: zh ? '当前通道触发限流或余额不足，请稍后重试、降低并发数或检查账户额度。' : ko ? '현재 채널이 속도 제한에 걸렸거나 잔액이 부족합니다. 잠시 후 다시 시도하거나 동시 실행 수를 줄이거나 계정 한도를 확인하세요.' : 'Rate limited or insufficient balance. Retry later or check quota.',
     }
   }
   if (SERVER5XX_RE.test(raw)) {
@@ -174,7 +180,7 @@ export function parseErrorDetail(err: unknown, opts?: { fallback?: string }): Pa
       summary: t('errors.unavailable'),
       detail: detailText,
       code: displayCode,
-      hint: zh ? '上游服务端临时故障，请稍后重试。' : 'Upstream server error. Please retry later.',
+      hint: zh ? '上游服务端临时故障，请稍后重试。' : ko ? '업스트림 서버에 일시적인 장애가 발생했습니다. 잠시 후 다시 시도하세요.' : 'Upstream server error. Please retry later.',
     }
   }
   if (TIMEOUT_RE.test(raw)) {
@@ -182,7 +188,7 @@ export function parseErrorDetail(err: unknown, opts?: { fallback?: string }): Pa
       summary: t('errors.timeout'),
       detail: detailText,
       code: displayCode,
-      hint: zh ? '生成耗时超出预期，可先尝试「恢复原任务」避免重复扣费。' : 'Generation timed out. Try recovering the task before creating a new one.',
+      hint: zh ? '生成耗时超出预期，可先尝试「恢复原任务」避免重复扣费。' : ko ? '생성 시간이 예상보다 길어졌습니다. 중복 과금을 피하려면 먼저 「원래 작업 복구」를 시도하세요.' : 'Generation timed out. Try recovering the task before creating a new one.',
     }
   }
 
@@ -191,14 +197,18 @@ export function parseErrorDetail(err: unknown, opts?: { fallback?: string }): Pa
     const cleanReason = extractedMessage || raw
     const prefix = zh
       ? `请求参数错误${httpStatus ? `（${httpStatus}）` : ''}：`
-      : `Invalid request${httpStatus ? ` (${httpStatus})` : ''}: `
+      : ko
+        ? `요청 파라미터 오류${httpStatus ? ` (${httpStatus})` : ''}: `
+        : `Invalid request${httpStatus ? ` (${httpStatus})` : ''}: `
     return {
       summary: `${prefix}${cleanReason.slice(0, 96)}${cleanReason.length > 96 ? '…' : ''}`,
       detail: detailText,
       code: displayCode,
       hint: zh
         ? '当前模型或中转站拒绝了请求参数（常见于参考图编辑接口或尺寸/数量限制），可尝试切换模型或调整参数。'
-        : 'The provider rejected request parameters. Check model compatibility or adjust generation parameters.',
+        : ko
+          ? '현재 모델 또는 중계 서버가 요청 파라미터를 거부했습니다(참조 이미지 편집 API나 크기/수량 제한에서 자주 발생). 모델을 변경하거나 파라미터를 조정해 보세요.'
+          : 'The provider rejected request parameters. Check model compatibility or adjust generation parameters.',
     }
   }
 
@@ -215,7 +225,7 @@ export function parseErrorDetail(err: unknown, opts?: { fallback?: string }): Pa
   if (extractedMessage) {
     const shortMsg = extractedMessage.length > 100 ? `${extractedMessage.slice(0, 100)}…` : extractedMessage
     return {
-      summary: zh ? `上游返回错误：${shortMsg}` : `Provider error: ${shortMsg}`,
+      summary: zh ? `上游返回错误：${shortMsg}` : ko ? `업스트림 오류: ${shortMsg}` : `Provider error: ${shortMsg}`,
       detail: detailText,
       code: displayCode,
       hint: '',

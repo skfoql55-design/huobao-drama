@@ -115,7 +115,7 @@
               </a>
             </div>
             <div class="huobao-quick-row">
-              <input v-model="huobaoApiKey" class="input" type="password" :placeholder="existingFiremuxDonor ? '留空将沿用现有 Firemux Key 同步模型，或输入新 Key 替换' : 'Huobao API Key'" />
+              <input v-model="huobaoApiKey" class="input" type="password" :placeholder="existingFiremuxDonor ? (locale.startsWith('zh') ? '留空将沿用现有 Firemux Key 同步模型，或输入新 Key 替换' : locale.startsWith('ko') ? '비워 두면 기존 Firemux Key로 모델을 동기화합니다. 새 Key를 입력하면 교체됩니다' : 'Leave blank to sync models with the existing Firemux Key, or enter a new Key to replace it') : 'Huobao API Key'" />
               <div class="lang-picker">
                 <button
                   type="button"
@@ -131,17 +131,19 @@
               <button class="btn btn-primary" :disabled="huobaoSaving" @click="applyHuobaoQuickConfig">
                 <Loader2 v-if="huobaoSaving" :size="13" class="animate-spin" />
                 <Sparkles v-else :size="13" />
-                {{ !huobaoApiKey.trim() && existingFiremuxDonor ? (locale.startsWith('zh') ? '同步最新模型' : 'Sync Latest Models') : t('settings.ai.applyQuick') }}
+                {{ !huobaoApiKey.trim() && existingFiremuxDonor ? (locale.startsWith('zh') ? '同步最新模型' : locale.startsWith('ko') ? '최신 모델 동기화' : 'Sync Latest Models') : t('settings.ai.applyQuick') }}
               </button>
             </div>
             <div class="quick-catalog-toggle-row">
               <span class="quick-catalog-summary">
                 {{ locale.startsWith('zh')
                   ? `预置 ${huobaoQuickConfigs.length} 个通道 · 文本 / 图片 / 视频共 ${quickTotalModels} 个最新模型`
-                  : `${huobaoQuickConfigs.length} presets · ${quickTotalModels} models across Text / Image / Video` }}
+                  : locale.startsWith('ko')
+                    ? `프리셋 채널 ${huobaoQuickConfigs.length}개 · 텍스트 / 이미지 / 영상 최신 모델 총 ${quickTotalModels}개`
+                    : `${huobaoQuickConfigs.length} presets · ${quickTotalModels} models across Text / Image / Video` }}
               </span>
               <button type="button" class="quick-catalog-toggle" @click="showQuickCatalog = !showQuickCatalog">
-                <span>{{ showQuickCatalog ? (locale.startsWith('zh') ? '收起预置清单' : 'Hide presets') : (locale.startsWith('zh') ? '查看预置清单' : 'View presets') }}</span>
+                <span>{{ showQuickCatalog ? (locale.startsWith('zh') ? '收起预置清单' : locale.startsWith('ko') ? '프리셋 목록 접기' : 'Hide presets') : (locale.startsWith('zh') ? '查看预置清单' : locale.startsWith('ko') ? '프리셋 목록 보기' : 'View presets') }}</span>
                 <ChevronDown :size="13" :class="{ 'is-open': showQuickCatalog }" />
               </button>
             </div>
@@ -172,7 +174,7 @@
                 :class="['lang-option', { on: aiTypeFilter === 'all' }]"
                 @click="aiTypeFilter = 'all'"
               >
-                {{ locale.startsWith('zh') ? '全部' : 'All' }} ({{ cfgs.length }})
+                {{ locale.startsWith('zh') ? '全部' : locale.startsWith('ko') ? '전체' : 'All' }} ({{ cfgs.length }})
               </button>
               <button
                 v-for="st in serviceTypes"
@@ -252,8 +254,8 @@
                     @click="toggleExpandModels(c.id)"
                   >
                     {{ expandedCfgModels[c.id]
-                      ? (locale.startsWith('zh') ? '收起' : 'Less')
-                      : `+${c.model.length - MODEL_FOLD_LIMIT} ${locale.startsWith('zh') ? '展开' : 'more'}` }}
+                      ? (locale.startsWith('zh') ? '收起' : locale.startsWith('ko') ? '접기' : 'Less')
+                      : `+${c.model.length - MODEL_FOLD_LIMIT} ${locale.startsWith('zh') ? '展开' : locale.startsWith('ko') ? '더보기' : 'more'}` }}
                   </button>
                 </div>
               </div>
@@ -413,7 +415,7 @@
               <div class="config-main">
                 <div class="config-line">
                   <span class="config-name">
-                    {{ updateState?.latestVersion ? (locale.startsWith('zh') ? '更新失败' : 'Update failed') : t('settings.about.checkFailed') }}
+                    {{ updateState?.latestVersion ? (locale.startsWith('zh') ? '更新失败' : locale.startsWith('ko') ? '업데이트 실패' : 'Update failed') : t('settings.about.checkFailed') }}
                   </span>
                 </div>
                 <div class="config-sub">{{ updateState.error }}</div>
@@ -580,7 +582,7 @@
               class="preset-pill"
               @click="applyProviderPreset(cfgForm.service_type, preset.provider)"
             >
-              {{ preset.label }}
+              {{ presetLabel(preset.label) }}
             </button>
           </div>
           <label class="field">
@@ -597,7 +599,7 @@
           </label>
           <label class="field">
             <span class="field-label">API Key</span>
-            <input v-model="cfgForm.api_key" class="input" type="password" :placeholder="cfgForm.api_key_masked ? `${cfgForm.api_key_masked} (留空保持原密钥)` : 'sk-...'" />
+            <input v-model="cfgForm.api_key" class="input" type="password" :placeholder="cfgForm.api_key_masked ? `${cfgForm.api_key_masked} ${locale.startsWith('zh') ? '(留空保持原密钥)' : locale.startsWith('ko') ? '(비워 두면 기존 키 유지)' : '(leave blank to keep the current key)'}` : 'sk-...'" />
           </label>
           <label class="field"><span class="field-label">Base URL</span><input v-model="cfgForm.base_url" class="input" placeholder="https://..." /></label>
           <div class="field">
@@ -978,6 +980,14 @@ function fmtModel(m) { return Array.isArray(m) ? m.join(', ') : m || '—' }
 function presetsByType(type) {
   const group = providerPresets[type] || {}
   return Object.entries(group).map(([provider, preset]) => ({ provider, ...preset }))
+}
+// 预设 label 原文同时用于持久化的配置名（不随界面语言漂移），仅在渲染时按界面语言本地化
+function presetLabel(label) {
+  if (locale.value.startsWith('zh')) return label
+  const ko = locale.value.startsWith('ko')
+  return String(label || '')
+    .replace('阿里云百炼', ko ? '알리바바 클라우드 Bailian' : 'Alibaba Cloud Bailian')
+    .replace('官方', ko ? '공식' : 'Official')
 }
 function applyProviderPreset(type, provider) {
   const preset = providerPresets[type]?.[provider]
@@ -1386,11 +1396,13 @@ const skillIdError = computed(() => {
   if (!seg || !SKILL_SEG_RE.test(seg) || seg.includes('--')) {
     return locale.value.startsWith('zh')
       ? '仅支持小写英文字母、数字和连字符（例如 custom-rule，不能含中文或特殊符号）'
-      : 'Use lowercase letters, numbers, and single hyphens only (e.g. custom-rule)'
+      : locale.value.startsWith('ko')
+        ? '영문 소문자, 숫자, 하이픈만 사용할 수 있습니다(예: custom-rule, 한글·특수문자 불가)'
+        : 'Use lowercase letters, numbers, and single hyphens only (e.g. custom-rule)'
   }
   const fullId = `${skillDirOf(selectedAgent.value)}/${seg}`
   if (allSkills.value.some(s => s.id === fullId)) {
-    return locale.value.startsWith('zh') ? '该目录名的 Skill 已存在' : 'A skill with this ID already exists'
+    return locale.value.startsWith('zh') ? '该目录名的 Skill 已存在' : locale.value.startsWith('ko') ? '같은 디렉터리 이름의 Skill이 이미 있습니다' : 'A skill with this ID already exists'
   }
   return ''
 })
