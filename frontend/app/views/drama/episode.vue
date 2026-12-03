@@ -381,7 +381,7 @@
               <div class="wizard-step-actions">
                 <button v-if="epId" class="btn btn-sm" @click="openSnapshots('storyboards')">
                   <History :size="11" />
-                  {{ locale.startsWith('zh') ? '分镜快照' : 'Snapshots' }}
+                  {{ locale.startsWith('zh') ? '分镜快照' : locale.startsWith('ko') ? '샷 스냅샷' : 'Snapshots' }}
                 </button>
                 <button class="btn btn-sm" :disabled="rn" @click="doBreakdown">
                   <Loader2 v-if="rt === 'storyboard_breaker'" :size="11" class="animate-spin" />
@@ -423,10 +423,10 @@
                     </div>
                     <div class="shot-rail-quick-inline">
                       <button type="button" class="shot-inline-link" :class="{ on: selectedVideoSbIds.length === sbs.length && sbs.length > 0 }" @click="toggleSelectAllVideos">
-                        {{ selectedVideoSbIds.length === sbs.length && sbs.length > 0 ? (locale.startsWith('zh') ? '全不选' : 'None') : t('episode.sb.selectAll') }}
+                        {{ selectedVideoSbIds.length === sbs.length && sbs.length > 0 ? (locale.startsWith('zh') ? '全不选' : locale.startsWith('ko') ? '전체 해제' : 'None') : t('episode.sb.selectAll') }}
                       </button>
                       <button type="button" class="shot-inline-link" :disabled="!videoTaskTodoCount" @click="selectMissingVideos">
-                        {{ locale.startsWith('zh') ? '未生成' : 'Todo' }}
+                        {{ locale.startsWith('zh') ? '未生成' : locale.startsWith('ko') ? '미생성' : 'Todo' }}
                       </button>
                       <button v-if="selectedVideoSbIds.length" type="button" class="shot-inline-link is-clear" @click="selectedVideoSbIds = []">
                         {{ t('episode.sb.clear') }}
@@ -441,7 +441,7 @@
                       :class="{ on: videoListFilter === '' }"
                       @click="videoListFilter = ''"
                     >
-                      {{ locale.startsWith('zh') ? `全 ${allVideoTaskRows.length}` : `All ${allVideoTaskRows.length}` }}
+                      {{ locale.startsWith('zh') ? `全 ${allVideoTaskRows.length}` : locale.startsWith('ko') ? `전체 ${allVideoTaskRows.length}` : `All ${allVideoTaskRows.length}` }}
                     </button>
                     <button
                       type="button"
@@ -449,7 +449,7 @@
                       :class="{ on: videoListFilter === 'todo' }"
                       @click="toggleVideoFilter('todo')"
                     >
-                      {{ locale.startsWith('zh') ? `待 ${videoTaskTodoCount}` : `Todo ${videoTaskTodoCount}` }}
+                      {{ locale.startsWith('zh') ? `待 ${videoTaskTodoCount}` : locale.startsWith('ko') ? `대기 ${videoTaskTodoCount}` : `Todo ${videoTaskTodoCount}` }}
                     </button>
                     <button
                       v-if="pendingVideoIds.length || videoListFilter === 'pending'"
@@ -458,7 +458,7 @@
                       :class="{ on: videoListFilter === 'pending' }"
                       @click="toggleVideoFilter('pending')"
                     >
-                      {{ locale.startsWith('zh') ? `中 ${pendingVideoIds.length}` : `Run ${pendingVideoIds.length}` }}
+                      {{ locale.startsWith('zh') ? `中 ${pendingVideoIds.length}` : locale.startsWith('ko') ? `진행 ${pendingVideoIds.length}` : `Run ${pendingVideoIds.length}` }}
                     </button>
                     <button
                       type="button"
@@ -466,7 +466,7 @@
                       :class="{ on: videoListFilter === 'done' }"
                       @click="toggleVideoFilter('done')"
                     >
-                      {{ locale.startsWith('zh') ? `完 ${videoTaskDoneCount}` : `Done ${videoTaskDoneCount}` }}
+                      {{ locale.startsWith('zh') ? `完 ${videoTaskDoneCount}` : locale.startsWith('ko') ? `완료 ${videoTaskDoneCount}` : `Done ${videoTaskDoneCount}` }}
                     </button>
                     <button
                       v-if="videoTaskFailedCount || videoListFilter === 'failed'"
@@ -475,7 +475,7 @@
                       :class="{ on: videoListFilter === 'failed' }"
                       @click="toggleVideoFilter('failed')"
                     >
-                      {{ locale.startsWith('zh') ? `败 ${videoTaskFailedCount}` : `Fail ${videoTaskFailedCount}` }}
+                      {{ locale.startsWith('zh') ? `败 ${videoTaskFailedCount}` : locale.startsWith('ko') ? `실패 ${videoTaskFailedCount}` : `Fail ${videoTaskFailedCount}` }}
                     </button>
                   </div>
                 </header>
@@ -500,7 +500,7 @@
                       type="button"
                       class="shot-rail-check"
                       :class="{ on: isVideoSbSelected(task.id) }"
-                      :title="isVideoSbSelected(task.id) ? (locale.startsWith('zh') ? '取消勾选' : 'Uncheck') : (locale.startsWith('zh') ? '勾选用于批量生成或批量绑定' : 'Check for batch')"
+                      :title="isVideoSbSelected(task.id) ? (locale.startsWith('zh') ? '取消勾选' : locale.startsWith('ko') ? '선택 해제' : 'Uncheck') : (locale.startsWith('zh') ? '勾选用于批量生成或批量绑定' : locale.startsWith('ko') ? '일괄 생성 또는 일괄 연결 대상으로 선택' : 'Check for batch')"
                       @click.stop="toggleVideoSbSelect(task.id)"
                     >
                       <svg v-if="isVideoSbSelected(task.id)" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
@@ -534,7 +534,7 @@
 
                     <div class="shot-rail-body">
                       <div class="shot-rail-body-top">
-                        <strong class="shot-rail-name">{{ locale.startsWith('zh') ? `分镜 ${String(task.index + 1).padStart(2, '0')}` : `#${String(task.index + 1).padStart(2, '0')}` }}</strong>
+                        <strong class="shot-rail-name">{{ locale.startsWith('zh') ? `分镜 ${String(task.index + 1).padStart(2, '0')}` : locale.startsWith('ko') ? `샷 ${String(task.index + 1).padStart(2, '0')}` : `#${String(task.index + 1).padStart(2, '0')}` }}</strong>
                         <span class="shot-rail-dur-inline mono">{{ task.duration }}s</span>
                         <span :class="['shot-rail-state', 'is-' + videoTaskState(task.storyboard)]">
                           {{ videoTaskStatusLabel(task.storyboard) }}
@@ -575,7 +575,7 @@
                   </div>
 
                   <div v-if="!videoTaskRows.length" class="shot-rail-empty-filter">
-                    {{ locale.startsWith('zh') ? '当前筛选下暂无分镜' : 'No shots match this filter' }}
+                    {{ locale.startsWith('zh') ? '当前筛选下暂无分镜' : locale.startsWith('ko') ? '현재 필터에 해당하는 샷이 없습니다' : 'No shots match this filter' }}
                   </div>
                 </div>
 
@@ -584,13 +584,13 @@
                   <div class="shot-batch-summary">
                     <span class="shot-batch-summary-text">
                       <template v-if="selectedVideoSbIds.length">
-                        {{ locale.startsWith('zh') ? `已选 ${selectedVideoSbIds.length} 镜 · ${batchDockTotalDuration}s` : `${selectedVideoSbIds.length} sel · ${batchDockTotalDuration}s` }}
+                        {{ locale.startsWith('zh') ? `已选 ${selectedVideoSbIds.length} 镜 · ${batchDockTotalDuration}s` : locale.startsWith('ko') ? `샷 ${selectedVideoSbIds.length}개 선택 · ${batchDockTotalDuration}s` : `${selectedVideoSbIds.length} sel · ${batchDockTotalDuration}s` }}
                       </template>
                       <template v-else-if="batchDockTargets.length">
-                        {{ locale.startsWith('zh') ? `待生成 ${batchDockTargets.length} 镜 · ${batchDockTotalDuration}s` : `${batchDockTargets.length} todo · ${batchDockTotalDuration}s` }}
+                        {{ locale.startsWith('zh') ? `待生成 ${batchDockTargets.length} 镜 · ${batchDockTotalDuration}s` : locale.startsWith('ko') ? `생성 대기 샷 ${batchDockTargets.length}개 · ${batchDockTotalDuration}s` : `${batchDockTargets.length} todo · ${batchDockTotalDuration}s` }}
                       </template>
                       <template v-else>
-                        {{ locale.startsWith('zh') ? '全部已完成' : 'All done' }}
+                        {{ locale.startsWith('zh') ? '全部已完成' : locale.startsWith('ko') ? '모두 완료' : 'All done' }}
                       </template>
                     </span>
                     <span v-if="batchDockEstimate" class="nle-cost-tag mono" :title="batchDockEstimate.breakdown">
@@ -606,10 +606,10 @@
                     >
                       <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
                       <span v-if="selectedVideoSbIds.length">
-                        {{ locale.startsWith('zh') ? `生成 (${batchDockTargets.length})` : `Gen (${batchDockTargets.length})` }}
+                        {{ locale.startsWith('zh') ? `生成 (${batchDockTargets.length})` : locale.startsWith('ko') ? `생성 (${batchDockTargets.length})` : `Gen (${batchDockTargets.length})` }}
                       </span>
                       <span v-else>
-                        {{ locale.startsWith('zh') ? `批量生成 (${batchDockTargets.length})` : `Batch (${batchDockTargets.length})` }}
+                        {{ locale.startsWith('zh') ? `批量生成 (${batchDockTargets.length})` : locale.startsWith('ko') ? `일괄 생성 (${batchDockTargets.length})` : `Batch (${batchDockTargets.length})` }}
                       </span>
                     </button>
                     <button
@@ -621,7 +621,7 @@
                     >
                       <Loader2 v-if="videoPromptBatch.running" :size="11" class="animate-spin" />
                       <span v-if="videoPromptBatch.running">{{ videoPromptBatch.completed }}/{{ videoPromptBatch.total }}</span>
-                      <span v-else>{{ locale.startsWith('zh') ? '补词' : 'Prompt' }}</span>
+                      <span v-else>{{ locale.startsWith('zh') ? '补词' : locale.startsWith('ko') ? '프롬프트 보완' : 'Prompt' }}</span>
                     </button>
                   </div>
                   <button
@@ -633,8 +633,8 @@
                     <Link2 :size="12" />
                     <span>
                       {{ selectedVideoSbIds.length
-                        ? (locale.startsWith('zh') ? `批量绑定素材 (${selectedVideoSbIds.length} 镜)` : `Batch Bind (${selectedVideoSbIds.length})`)
-                        : (locale.startsWith('zh') ? '批量绑定全集素材' : 'Batch Bind Assets') }}
+                        ? (locale.startsWith('zh') ? `批量绑定素材 (${selectedVideoSbIds.length} 镜)` : locale.startsWith('ko') ? `소재 일괄 연결 (샷 ${selectedVideoSbIds.length}개)` : `Batch Bind (${selectedVideoSbIds.length})`)
+                        : (locale.startsWith('zh') ? '批量绑定全集素材' : locale.startsWith('ko') ? '전체 샷 소재 일괄 연결' : 'Batch Bind Assets') }}
                     </span>
                   </button>
                 </footer>
@@ -665,7 +665,7 @@
                     <div class="nle-card-heading">
                       <span class="video-inspector-label video-inspector-label-hero">{{ t('episode.sb.videoPromptSection') }}</span>
                       <span class="voice-reference-pill" :title="t('characterVoice.referenceHint')">
-                        {{ locale.startsWith('zh') ? '@ 形象 · # 音色' : '@ Asset · # Voice' }}
+                        {{ locale.startsWith('zh') ? '@ 形象 · # 音色' : locale.startsWith('ko') ? '@ 이미지 · # 음색' : '@ Asset · # Voice' }}
                       </span>
                     </div>
                     <button
@@ -706,12 +706,12 @@
                           class="tag mono prompt-ref-count-tag"
                           :title="locale.startsWith('zh')
                             ? `已绑定 ${boundRefSlots.length} 项（本集共 ${refBindableAssets.length} 个素材，当前模型上限 ${refImageLimit} 张图）`
-                            : `${boundRefSlots.length} bound (${refBindableAssets.length} assets, max ${refImageLimit})`"
+                            : locale.startsWith('ko') ? `${boundRefSlots.length}개 연결됨 (이 화의 소재 ${refBindableAssets.length}개, 현재 모델 최대 이미지 ${refImageLimit}장)` : `${boundRefSlots.length} bound (${refBindableAssets.length} assets, max ${refImageLimit})`"
                         >
                           {{ boundRefSlots.length }}/{{ refImageLimit }}
                         </span>
                         <span v-if="boundRefSlots.length" class="prompt-ref-dock-hint">
-                          {{ locale.startsWith('zh') ? '点 @ 或拖入上方插入引用' : 'Click @ or drag into prompt' }}
+                          {{ locale.startsWith('zh') ? '点 @ 或拖入上方插入引用' : locale.startsWith('ko') ? '@를 클릭하거나 위로 드래그해 참조 삽입' : 'Click @ or drag into prompt' }}
                         </span>
                       </div>
 
@@ -720,11 +720,11 @@
                           v-if="unboundMentionedAssets.length"
                           type="button"
                           class="btn btn-sm ref-sync-btn"
-                          :title="locale.startsWith('zh') ? '将提示词/描述中提及的未绑定素材一键绑定到本镜' : 'Bind mentioned assets from prompt'"
+                          :title="locale.startsWith('zh') ? '将提示词/描述中提及的未绑定素材一键绑定到本镜' : locale.startsWith('ko') ? '프롬프트/설명에 언급된 미연결 소재를 이 샷에 한 번에 연결' : 'Bind mentioned assets from prompt'"
                           @click="syncAllMentionedAssets"
                         >
                           <Sparkles :size="11" />
-                          {{ locale.startsWith('zh') ? `同步提及 (${unboundMentionedAssets.length})` : `Sync (${unboundMentionedAssets.length})` }}
+                          {{ locale.startsWith('zh') ? `同步提及 (${unboundMentionedAssets.length})` : locale.startsWith('ko') ? `언급 동기화 (${unboundMentionedAssets.length})` : `Sync (${unboundMentionedAssets.length})` }}
                         </button>
                         <button
                           type="button"
@@ -733,7 +733,7 @@
                           @click="openRefPickerModal"
                         >
                           <Plus :size="12" />
-                          {{ locale.startsWith('zh') ? '选择素材' : 'Select Assets' }}
+                          {{ locale.startsWith('zh') ? '选择素材' : locale.startsWith('ko') ? '소재 선택' : 'Select Assets' }}
                         </button>
                       </div>
                     </div>
@@ -752,7 +752,7 @@
                             type="button"
                             class="prompt-ref-thumb-btn"
                             :disabled="!slot.ready"
-                            :aria-label="`${locale.startsWith('zh') ? '查看大图' : 'Preview'} · ${slot.name}`"
+                            :aria-label="`${locale.startsWith('zh') ? '查看大图' : locale.startsWith('ko') ? '크게 보기' : 'Preview'} · ${slot.name}`"
                             @click.stop="slot.ready && openImageViewer(assetImageSrc({ imageUrl: slot.imageUrl }), `${slot.name} ${slot.typeLabel}`)"
                           >
                             <img
@@ -769,9 +769,9 @@
 
                           <span
                             :class="['prompt-ref-order', 'mono', 'is-' + slot.kind, { 'is-pending': !slot.ready }]"
-                            :title="slot.ready ? (locale.startsWith('zh') ? `生成时对应 @图片${slot.refOrder}` : `Ref #${slot.refOrder}`) : t('episode.ref.notReady')"
+                            :title="slot.ready ? (locale.startsWith('zh') ? `生成时对应 @图片${slot.refOrder}` : locale.startsWith('ko') ? `생성 시 참조 이미지 #${slot.refOrder}` : `Ref #${slot.refOrder}`) : t('episode.ref.notReady')"
                           >
-                            {{ slot.ready && slot.refOrder ? `图${slot.refOrder}` : '待图' }}
+                            {{ locale.startsWith('zh') ? (slot.ready && slot.refOrder ? `图${slot.refOrder}` : '待图') : locale.startsWith('ko') ? (slot.ready && slot.refOrder ? `이미지${slot.refOrder}` : '대기') : (slot.ready && slot.refOrder ? `Img ${slot.refOrder}` : 'Pending') }}
                           </span>
 
                           <button
@@ -790,7 +790,7 @@
                             <button
                               type="button"
                               class="prompt-ref-at-btn"
-                              :title="locale.startsWith('zh') ? `插入 @${slot.mentionValue} 到视频提示词` : `Insert @${slot.mentionValue}`"
+                              :title="locale.startsWith('zh') ? `插入 @${slot.mentionValue} 到视频提示词` : locale.startsWith('ko') ? `영상 프롬프트에 @${slot.mentionValue} 삽입` : `Insert @${slot.mentionValue}`"
                               @click.stop="insertAssetMention(slot)"
                             >
                               <AtSign :size="11" />
@@ -827,7 +827,7 @@
                         :key="'suggest-' + asset.key"
                         type="button"
                         class="prompt-ref-card is-suggestion"
-                        :title="locale.startsWith('zh') ? `提示词已提及「${asset.displayName}」，点击一键绑定` : `Click to bind ${asset.displayName}`"
+                        :title="locale.startsWith('zh') ? `提示词已提及「${asset.displayName}」，点击一键绑定` : locale.startsWith('ko') ? `프롬프트에 「${asset.displayName}」이(가) 언급되었습니다. 클릭하여 바로 연결` : `Click to bind ${asset.displayName}`"
                         @click="bindAssetOnShot(selectedSb, asset)"
                       >
                         <div class="prompt-ref-media">
@@ -842,7 +842,7 @@
                           <div v-else class="prompt-ref-thumb-empty">
                             <span>{{ asset.short }}</span>
                           </div>
-                          <span class="prompt-ref-order is-suggest">{{ locale.startsWith('zh') ? '提及未绑' : 'Unbound' }}</span>
+                          <span class="prompt-ref-order is-suggest">{{ locale.startsWith('zh') ? '提及未绑' : locale.startsWith('ko') ? '언급·미연결' : 'Unbound' }}</span>
                         </div>
                         <div class="prompt-ref-foot">
                           <div class="prompt-ref-name-row">
@@ -859,11 +859,11 @@
                         v-if="refBindableAssets.length"
                         type="button"
                         class="prompt-ref-add-slot"
-                        :title="locale.startsWith('zh') ? '打开可视化选材面板' : 'Open visual asset picker'"
+                        :title="locale.startsWith('zh') ? '打开可视化选材面板' : locale.startsWith('ko') ? '소재 선택 패널 열기' : 'Open visual asset picker'"
                         @click="openRefPickerModal"
                       >
                         <Plus :size="16" />
-                        <span>{{ locale.startsWith('zh') ? '添加素材' : 'Add' }}</span>
+                        <span>{{ locale.startsWith('zh') ? '添加素材' : locale.startsWith('ko') ? '소재 추가' : 'Add' }}</span>
                       </button>
                     </div>
 
@@ -871,7 +871,7 @@
                     <div v-else class="prompt-ref-empty-banner">
                       <span class="prompt-ref-empty-text">
                         {{ refBindableAssets.length
-                          ? (locale.startsWith('zh') ? '暂未绑定参考图 · 选择角色 / 场景 / 道具，或在上方输入 @ 自动关联' : 'No references bound · Pick assets or type @ in prompt')
+                          ? (locale.startsWith('zh') ? '暂未绑定参考图 · 选择角色 / 场景 / 道具，或在上方输入 @ 自动关联' : locale.startsWith('ko') ? '연결된 참조 이미지가 없습니다 · 캐릭터 / 장면 / 소품을 선택하거나 위에서 @를 입력해 자동 연결하세요' : 'No references bound · Pick assets or type @ in prompt')
                           : t('episode.ref.empty') }}
                       </span>
                       <button
@@ -881,7 +881,7 @@
                         @click="openRefPickerModal"
                       >
                         <Plus :size="11" />
-                        {{ locale.startsWith('zh') ? '去选材' : 'Pick Assets' }}
+                        {{ locale.startsWith('zh') ? '去选材' : locale.startsWith('ko') ? '소재 선택하기' : 'Pick Assets' }}
                       </button>
                     </div>
                   </div>
@@ -902,7 +902,7 @@
                       <span v-if="selectedSb.duration" class="video-player-sub mono">{{ selectedSb.duration }}s</span>
                       <span v-if="isSequencePlaying" class="nle-playing-pill">
                         <span class="dot ok" />
-                        {{ locale.startsWith('zh') ? '连播中' : 'Playing' }}
+                        {{ locale.startsWith('zh') ? '连播中' : locale.startsWith('ko') ? '연속 재생 중' : 'Playing' }}
                       </span>
                     </div>
                     <div class="video-player-head-actions">
@@ -997,7 +997,7 @@
                         type="button"
                         class="btn btn-ghost btn-icon btn-sm"
                         :disabled="selectedVideoTaskNumber <= 1"
-                        :title="locale.startsWith('zh') ? '上一镜' : 'Previous shot'"
+                        :title="locale.startsWith('zh') ? '上一镜' : locale.startsWith('ko') ? '이전 샷' : 'Previous shot'"
                         @click="selectAdjacentShot(-1)"
                       >
                         <SkipBack :size="13" />
@@ -1012,15 +1012,15 @@
                         <Play v-else :size="11" />
                         <span>
                           {{ isSequencePlaying
-                            ? (locale.startsWith('zh') ? '停止' : 'Stop')
-                            : (locale.startsWith('zh') ? `连播 (${playableShots.length})` : `Play (${playableShots.length})`) }}
+                            ? (locale.startsWith('zh') ? '停止' : locale.startsWith('ko') ? '정지' : 'Stop')
+                            : (locale.startsWith('zh') ? `连播 (${playableShots.length})` : locale.startsWith('ko') ? `연속 재생 (${playableShots.length})` : `Play (${playableShots.length})`) }}
                         </span>
                       </button>
                       <button
                         type="button"
                         class="btn btn-ghost btn-icon btn-sm"
                         :disabled="selectedVideoTaskNumber >= videoTaskRows.length"
-                        :title="locale.startsWith('zh') ? '下一镜' : 'Next shot'"
+                        :title="locale.startsWith('zh') ? '下一镜' : locale.startsWith('ko') ? '다음 샷' : 'Next shot'"
                         @click="selectAdjacentShot(1)"
                       >
                         <SkipForward :size="13" />
@@ -1214,7 +1214,7 @@
         @change-styling="({ charId, stylingId }) => changeShotCharacterStyling(selectedSb, charId, stylingId)"
         @preview="({ src, title }) => openImageViewer(src, title)"
         @goto-generate="asset => { refPickerOpen = false; gotoGenerateRefAsset(asset) }"
-        @insert-mention="asset => { insertAssetMention(asset); toast.success(locale.startsWith('zh') ? `已插入 @${asset.mentionValue}` : `Inserted @${asset.mentionValue}`) }"
+        @insert-mention="asset => { insertAssetMention(asset); toast.success(locale.startsWith('zh') ? `已插入 @${asset.mentionValue}` : locale.startsWith('ko') ? `@${asset.mentionValue} 삽입됨` : `Inserted @${asset.mentionValue}`) }"
         @open-batch-bind="openBatchBindFromPicker"
       />
 
@@ -1223,11 +1223,11 @@
         <div class="modal-dialog batch-bind-dialog">
           <div class="modal-head">
             <div>
-              <div class="modal-title">{{ locale.startsWith('zh') ? '批量绑定参考素材' : 'Batch Bind Reference Assets' }}</div>
+              <div class="modal-title">{{ locale.startsWith('zh') ? '批量绑定参考素材' : locale.startsWith('ko') ? '참조 소재 일괄 연결' : 'Batch Bind Reference Assets' }}</div>
               <div class="modal-sub">
                 {{ locale.startsWith('zh')
                   ? `将应用到 ${batchBindTargetSbs.length} 个分镜（${batchBindSummaryLabel}）`
-                  : `Applies to ${batchBindTargetSbs.length} shot(s)` }}
+                  : locale.startsWith('ko') ? `샷 ${batchBindTargetSbs.length}개에 적용됩니다` : `Applies to ${batchBindTargetSbs.length} shot(s)` }}
               </div>
             </div>
             <button type="button" class="btn btn-ghost btn-icon btn-sm" @click="batchBind.open = false">
@@ -1240,7 +1240,7 @@
             <div v-if="scenes.length" class="batch-bind-section">
               <div class="batch-bind-label">
                 <span>{{ t('common.scene') }}</span>
-                <span class="batch-bind-hint">{{ locale.startsWith('zh') ? '单选统一设置' : 'Set scene' }}</span>
+                <span class="batch-bind-hint">{{ locale.startsWith('zh') ? '单选统一设置' : locale.startsWith('ko') ? '단일 선택으로 일괄 설정' : 'Set scene' }}</span>
               </div>
               <div class="ref-capsule-wrap">
                 <button
@@ -1248,14 +1248,14 @@
                   :class="['ref-capsule-btn', { bound: batchBind.sceneMode === 'keep' }]"
                   @click="batchBind.sceneMode = 'keep'; batchBind.sceneId = null"
                 >
-                  {{ locale.startsWith('zh') ? '保持不变' : 'Keep' }}
+                  {{ locale.startsWith('zh') ? '保持不变' : locale.startsWith('ko') ? '변경 없음' : 'Keep' }}
                 </button>
                 <button
                   type="button"
                   :class="['ref-capsule-btn is-danger-opt', { bound: batchBind.sceneMode === 'clear' }]"
                   @click="batchBind.sceneMode = 'clear'; batchBind.sceneId = null"
                 >
-                  {{ locale.startsWith('zh') ? '清空场景' : 'Clear' }}
+                  {{ locale.startsWith('zh') ? '清空场景' : locale.startsWith('ko') ? '장면 해제' : 'Clear' }}
                 </button>
                 <button
                   v-for="sc in scenes"
@@ -1278,7 +1278,7 @@
             <div v-if="visualChars.length" class="batch-bind-section">
               <div class="batch-bind-label">
                 <span>{{ t('common.role') }}</span>
-                <span class="batch-bind-hint">{{ locale.startsWith('zh') ? '点击循环：不变 → +追加 → -移除' : 'Click: keep → +add → -remove' }}</span>
+                <span class="batch-bind-hint">{{ locale.startsWith('zh') ? '点击循环：不变 → +追加 → -移除' : locale.startsWith('ko') ? '클릭 순환: 유지 → +추가 → -제거' : 'Click: keep → +add → -remove' }}</span>
               </div>
               <div class="ref-capsule-wrap">
                 <button
@@ -1306,7 +1306,7 @@
             <div v-if="propItems.length" class="batch-bind-section">
               <div class="batch-bind-label">
                 <span>{{ t('common.prop') }}</span>
-                <span class="batch-bind-hint">{{ locale.startsWith('zh') ? '点击循环：不变 → +追加 → -移除' : 'Click: keep → +add → -remove' }}</span>
+                <span class="batch-bind-hint">{{ locale.startsWith('zh') ? '点击循环：不变 → +追加 → -移除' : locale.startsWith('ko') ? '클릭 순환: 유지 → +추가 → -제거' : 'Click: keep → +add → -remove' }}</span>
               </div>
               <div class="ref-capsule-wrap">
                 <button
@@ -1340,7 +1340,7 @@
               @click="applyBatchBind"
             >
               <Loader2 v-if="batchBind.saving" :size="13" class="animate-spin" />
-              {{ locale.startsWith('zh') ? `应用到 ${batchBindTargetSbs.length} 个分镜` : `Apply to ${batchBindTargetSbs.length} shots` }}
+              {{ locale.startsWith('zh') ? `应用到 ${batchBindTargetSbs.length} 个分镜` : locale.startsWith('ko') ? `샷 ${batchBindTargetSbs.length}개에 적용` : `Apply to ${batchBindTargetSbs.length} shots` }}
             </button>
           </div>
         </div>
@@ -2493,7 +2493,7 @@ function estimateTargetsCost(targets) {
     usd: totalUsd,
     cny: totalCny,
     label: formatCostPair(totalUsd, totalCny),
-    breakdown: `${matched} 镜合计`,
+    breakdown: locale.value.startsWith('zh') ? `${matched} 镜合计` : locale.value.startsWith('ko') ? `샷 ${matched}개 합계` : `${matched} shots total`,
   }
 }
 const batchVideoEstimate = computed(() => estimateTargetsCost(batchVideoConfirm.value.targets || []))
@@ -3762,7 +3762,7 @@ async function clearShotBindings() {
   sb.characterStylings = {}
   try {
     await storyboardAPI.update(sb.id, payload)
-    toast.success(locale.value.startsWith('zh') ? '已清空本镜参考素材' : 'Cleared shot references')
+    toast.success(locale.value.startsWith('zh') ? '已清空本镜参考素材' : locale.value.startsWith('ko') ? '이 샷의 참조 소재를 모두 해제했습니다' : 'Cleared shot references')
   } catch (e) {
     toastError(e)
   }
@@ -3847,7 +3847,7 @@ function syncAllMentionedAssets() {
   if (nextSceneId !== (sb.scene_id || sb.sceneId || null)) updateField(sb, 'scene_id', nextSceneId)
   if (nextCharIds.length !== getStoryboardCharacterIds(sb).length) updateField(sb, 'character_ids', nextCharIds)
   if (nextPropIds.length !== getStoryboardPropIds(sb).length) updateField(sb, 'prop_ids', nextPropIds)
-  toast.success(locale.value.startsWith('zh') ? `已自动补绑 ${changed} 个提及素材` : `Bound ${changed} mentioned asset(s)`)
+  toast.success(locale.value.startsWith('zh') ? `已自动补绑 ${changed} 个提及素材` : locale.value.startsWith('ko') ? `언급된 소재 ${changed}개를 자동 연결했습니다` : `Bound ${changed} mentioned asset(s)`)
 }
 
 function insertAssetMention(asset) {
@@ -3863,7 +3863,7 @@ function onPromptMentionPick(opt) {
   if (didBind) {
     toast.success(locale.value.startsWith('zh')
       ? `已自动绑定「${opt.value}」到当前分镜`
-      : `Auto-bound "${opt.value}" to this shot`)
+      : locale.value.startsWith('ko') ? `「${opt.value}」을(를) 현재 샷에 자동 연결했습니다` : `Auto-bound "${opt.value}" to this shot`)
   }
 }
 
@@ -3955,7 +3955,7 @@ async function applyBatchBind() {
     batchBind.value.open = false
     toast.success(locale.value.startsWith('zh')
       ? `已更新 ${targets.length} 个分镜的参考素材绑定`
-      : `Updated bindings on ${targets.length} shot(s)`)
+      : locale.value.startsWith('ko') ? `샷 ${targets.length}개의 참조 소재 연결을 업데이트했습니다` : `Updated bindings on ${targets.length} shot(s)`)
   } catch (e) {
     toastError(e)
   } finally {
@@ -3984,7 +3984,7 @@ const mentionOptions = computed(() => {
   const boundCharIds = new Set(getStoryboardCharacterIds(sb))
   const boundPropIds = new Set(getStoryboardPropIds(sb))
   const boundSceneId = sb?.scene_id || sb?.sceneId || null
-  const unboundLabel = locale.value.startsWith('zh') ? '选中即绑' : 'Auto-bind'
+  const unboundLabel = locale.value.startsWith('zh') ? '选中即绑' : locale.value.startsWith('ko') ? '선택 시 연결' : 'Auto-bind'
 
   const charOpts = [...visualChars.value]
     .sort((a, b) => Number(boundCharIds.has(b.id)) - Number(boundCharIds.has(a.id)))
