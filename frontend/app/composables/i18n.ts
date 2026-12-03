@@ -27,7 +27,7 @@ export function readStoredLocale(): UiLocale {
     const v = localStorage.getItem(LOCALE_STORAGE_KEY)
     if (v && UI_LOCALES.some(l => l.value === v)) return v as UiLocale
   } catch { /* localStorage 不可用时回退默认 */ }
-  return 'zh'
+  return 'ko'
 }
 
 export function persistLocale(locale: UiLocale) {

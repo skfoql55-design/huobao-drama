@@ -24,7 +24,7 @@ export function getContentLanguage(): ContentLanguage {
   const row = db.select().from(schema.appSettings)
     .where(eq(schema.appSettings.key, CONTENT_LANGUAGE_KEY))
     .get()
-  return isContentLanguage(row?.value) ? row.value : 'zh'
+  return isContentLanguage(row?.value) ? row.value : 'ko'
 }
 
 /** 写入全局内容语言（upsert） */
