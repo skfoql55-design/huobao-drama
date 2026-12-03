@@ -102,16 +102,29 @@ test('lastSceneOf keeps the final scene and caps its length', async () => {
   assert.equal(lastSceneOf('## S01 | a | b\n' + '가'.repeat(2000)).length, 800)
 })
 
-test('Korean rewriter skill and prompt carry beat markers, hook, cliffhanger and every genre key', async () => {
+test('every localized rewriter skill and prompt carries its beat markers, cliffhanger rules and genre keys', () => {
   // Must match frontend/app/composables/genres.ts GENRE_KEYS.
   const GENRE_KEYS = ['romance', 'revenge', 'thriller', 'fantasy', 'comedy', 'family']
-  const skill = readFileSync(new URL('../workspace/skills/script-rewriter/SKILL.ko.md', import.meta.url), 'utf8')
-  const prompt = readFileSync(new URL('../workspace/prompts/script_rewriter.ko.md', import.meta.url), 'utf8')
-  for (const marker of ['【오프닝】', '【발단】', '【클라이맥스】', '【마무리】']) {
-    assert.ok(skill.includes(marker), marker)
-    assert.ok(prompt.includes(marker), marker)
+  // Markers must match what each language's storyboard-breaker skill looks for.
+  const zhMarkers = ['【开场】', '【触发】', '【高潮】', '【收尾】']
+  const cases = [
+    { suffix: '', markers: zhMarkers, cliffhanger: /卡点/ },
+    { suffix: '.ja', markers: zhMarkers, cliffhanger: /クリフハンガー/ },
+    { suffix: '.en', markers: ['[Opening]', '[Trigger]', '[Climax]', '[Resolution]'], cliffhanger: /cliffhanger/i },
+    { suffix: '.ko', markers: ['【오프닝】', '【발단】', '【클라이맥스】', '【마무리】'], cliffhanger: /클리프행어/ },
+  ]
+  for (const { suffix, markers, cliffhanger } of cases) {
+    const skill = readFileSync(new URL(`../workspace/skills/script-rewriter/SKILL${suffix}.md`, import.meta.url), 'utf8')
+    const prompt = readFileSync(new URL(`../workspace/prompts/script_rewriter${suffix}.md`, import.meta.url), 'utf8')
+    for (const marker of markers) {
+      assert.ok(skill.includes(marker), `SKILL${suffix} ${marker}`)
+      assert.ok(prompt.includes(marker), `prompt${suffix} ${marker}`)
+    }
+    for (const key of GENRE_KEYS) assert.ok(skill.includes(`\`${key}\``), `SKILL${suffix} ${key}`)
+    for (const field of ['genre', 'episode_number', 'previous_episode_ending']) {
+      assert.ok(skill.includes(field), `SKILL${suffix} ${field}`)
+      assert.ok(prompt.includes(field), `prompt${suffix} ${field}`)
+    }
+    assert.match(skill, cliffhanger, `SKILL${suffix}`)
   }
-  for (const key of GENRE_KEYS) assert.ok(skill.includes(`\`${key}\``), key)
-  for (const field of ['genre', 'episode_number', 'previous_episode_ending']) assert.ok(skill.includes(field), field)
-  assert.match(skill, /클리프행어/)
 })
