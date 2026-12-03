@@ -36,6 +36,13 @@ test('subtitle service extracts dialogues/narration and formats valid SRT & ASS'
   assert.equal(lines[0].text, '我绝不会放弃！')
   assert.equal(lines[1].text, '夜色吞没了整座城市。')
 
+  const ko = extractDialogueFromDescription('【镜头1】민준이 고개를 든다. 민준(작게): 「좋은 아침이야.」\n【镜头2】지수가 웃는다. 지수: 「늦었잖아!」\n【镜头3】내레이션: 그날 밤, 도시는 잠들지 않았다.')
+  assert.deepEqual(ko.map(l => [l.speaker, l.text]), [
+    ['민준', '좋은 아침이야.'],
+    ['지수', '늦었잖아!'],
+    [undefined, '그날 밤, 도시는 잠들지 않았다.'],
+  ])
+
   const cues = buildEpisodeSubtitleCues([
     { storyboardNumber: 1, description: desc, durationSec: 8 },
     { storyboardNumber: 2, description: '【镜头1】纯空镜无台词', durationSec: 4 },

@@ -26,31 +26,35 @@ export interface ShotSubtitleInput {
  * 兼容常见格式：
  * - 角色名说：「台词」 / 角色名说：“台词” / 角色名：「台词」
  * - 旁白：「内容」 / 旁白：内容
+ * - 한국어: 캐릭터명: 「대사」 / 캐릭터명(작게): 「대사」 / 내레이션: 내용
  */
+/** 旁白/画外音 speakers (Chinese and Korean labels) are emitted without a speaker name */
+const NARRATOR_RE = /^(?:旁白|画外音|OS|내레이션|나레이션|보이스오버)$/i
+
 export function extractDialogueFromDescription(description?: string | null): DialogueSegment[] {
   if (!description || !description.trim()) return []
   const segments: DialogueSegment[] = []
   const seen = new Set<string>()
 
   // 1. 优先提取带引号的角色台词：XXX说：「...」 或 XXX：“...”
-  const quotedRe = /([^\s，。！？；：、【】\[\]()（）「」“”"'\n]{1,20}?)(?:（[^）]*）)?(?:轻声|大声|冷声|低声|颤声|微笑着|怒吼道|开口)?(?:说|道|喊|问|答)?\s*[：:]\s*[「“"]([^」”"\n]+)[」”"]/gu
+  const quotedRe = /([^\s，。！？；：、【】\[\]()（）「」“”"'\n]{1,20}?)\s*(?:[（(][^）)\n]*[）)])?(?:轻声|大声|冷声|低声|颤声|微笑着|怒吼道|开口)?(?:说|道|喊|问|答)?\s*[：:]\s*[「“"]([^」”"\n]+)[」”"]/gu
   for (const m of description.matchAll(quotedRe)) {
     const rawSpeaker = m[1]?.trim()
     const text = m[2]?.trim()
     if (!text) continue
-    if (rawSpeaker && /^(镜头\d+|画面|动作|环境|氛围|音效|BGM|景别)$/i.test(rawSpeaker)) continue
+    if (rawSpeaker && /^(镜头\d+|画面|动作|环境|氛围|音效|BGM|景别|컷\d*|샷\d*|화면|동작|환경|분위기|효과음)$/i.test(rawSpeaker)) continue
     const key = `${rawSpeaker || ''}:${text}`
     if (!seen.has(key)) {
       seen.add(key)
       segments.push({
-        speaker: rawSpeaker === '旁白' ? undefined : rawSpeaker,
+        speaker: NARRATOR_RE.test(rawSpeaker || '') ? undefined : rawSpeaker,
         text,
       })
     }
   }
 
   // 2. 提取无引号的旁白行：旁白：XXXX（到句号/换行/分号截止）
-  const narrationRe = /(?:旁白|画外音|OS)\s*[：:]\s*[「“"]?([^」”"\n。！？!?]+[。！？!?]?)[」”"]?/gu
+  const narrationRe = /(?:旁白|画外音|OS|내레이션|나레이션|보이스오버)\s*[：:]\s*[「“"]?([^」”"\n。！？!?]+[。！？!?]?)[」”"]?/gu
   for (const m of description.matchAll(narrationRe)) {
     const text = m[1]?.trim().replace(/[」”"]$/, '')
     if (!text) continue
