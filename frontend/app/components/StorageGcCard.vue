@@ -2,16 +2,16 @@
   <section class="card svc-group storage-gc-card">
     <div class="svc-group-head">
       <div class="svc-group-heading">
-        <span class="svc-group-title">{{ isZh ? '冗余缓存与孤立媒体清理' : 'Orphaned Media Cleanup' }}</span>
+        <span class="svc-group-title">{{ isZh ? '冗余缓存与孤立媒体清理' : isKo ? '불필요한 캐시 및 미사용 미디어 정리' : 'Orphaned Media Cleanup' }}</span>
         <div class="svc-group-sub">
-          {{ isZh ? '自动识别已删除剧集、反复抽卡覆盖且超过 24 小时未被引用的本地媒体文件，安全释放磁盘空间' : 'Scan and clean unreferenced media files older than 24 hours without affecting active projects' }}
+          {{ isZh ? '自动识别已删除剧集、反复抽卡覆盖且超过 24 小时未被引用的本地媒体文件，安全释放磁盘空间' : isKo ? '삭제된 에피소드나 반복 생성으로 덮어쓰여 24시간 넘게 참조되지 않은 로컬 미디어 파일을 자동으로 찾아 안전하게 디스크 공간을 확보합니다' : 'Scan and clean unreferenced media files older than 24 hours without affecting active projects' }}
         </div>
       </div>
       <div class="gc-actions">
         <button class="btn btn-sm" :disabled="scanning || cleaning" @click="scanOrphans">
           <Loader2 v-if="scanning" :size="12" class="animate-spin" />
           <Search v-else :size="12" />
-          {{ isZh ? '扫描可清理项' : 'Scan Orphans' }}
+          {{ isZh ? '扫描可清理项' : isKo ? '정리 가능 항목 스캔' : 'Scan Orphans' }}
         </button>
         <button
           v-if="scanResult && scanResult.total_files > 0"
@@ -21,7 +21,7 @@
         >
           <Loader2 v-if="cleaning" :size="12" class="animate-spin" />
           <Trash2 v-else :size="12" />
-          {{ isZh ? `立即释放 ${formatBytes(scanResult.total_bytes)}` : `Free ${formatBytes(scanResult.total_bytes)}` }}
+          {{ isZh ? `立即释放 ${formatBytes(scanResult.total_bytes)}` : isKo ? `지금 ${formatBytes(scanResult.total_bytes)} 확보` : `Free ${formatBytes(scanResult.total_bytes)}` }}
         </button>
       </div>
     </div>
@@ -29,7 +29,7 @@
     <div v-if="scanResult" class="gc-result-row">
       <template v-if="scanResult.total_files > 0">
         <div class="gc-summary">
-          <strong>{{ isZh ? `发现 ${scanResult.total_files} 个孤立文件` : `${scanResult.total_files} orphaned files found` }}</strong>
+          <strong>{{ isZh ? `发现 ${scanResult.total_files} 个孤立文件` : isKo ? `미사용 파일 ${scanResult.total_files}개 발견` : `${scanResult.total_files} orphaned files found` }}</strong>
           <span class="tag tag-accent mono">{{ formatBytes(scanResult.total_bytes) }}</span>
         </div>
         <div class="gc-buckets">
@@ -40,7 +40,7 @@
       </template>
       <div v-else class="gc-clean-ok">
         <Check :size="14" />
-        <span>{{ isZh ? '当前存储目录非常干净，没有可清理的孤立媒体文件' : 'Storage is clean — no orphaned media files found' }}</span>
+        <span>{{ isZh ? '当前存储目录非常干净，没有可清理的孤立媒体文件' : isKo ? '저장 디렉터리가 깨끗합니다. 정리할 미사용 미디어 파일이 없습니다' : 'Storage is clean — no orphaned media files found' }}</span>
       </div>
     </div>
   </section>
@@ -57,6 +57,7 @@ import { toastError } from '~/composables/useToast'
 const emit = defineEmits<{ (e: 'cleaned'): void }>()
 const { locale } = useI18n()
 const isZh = computed(() => String(locale.value || 'zh').startsWith('zh'))
+const isKo = computed(() => String(locale.value || '').startsWith('ko'))
 
 const scanning = ref(false)
 const cleaning = ref(false)
@@ -90,7 +91,9 @@ async function cleanOrphans() {
     toast.success(
       isZh.value
         ? `已清理 ${res.deleted_files} 个文件，释放 ${formatBytes(res.freed_bytes)}`
-        : `Cleaned ${res.deleted_files} files, freed ${formatBytes(res.freed_bytes)}`,
+        : isKo.value
+          ? `파일 ${res.deleted_files}개를 정리하여 ${formatBytes(res.freed_bytes)}를 확보했습니다`
+          : `Cleaned ${res.deleted_files} files, freed ${formatBytes(res.freed_bytes)}`,
     )
     scanResult.value = { total_files: 0, total_bytes: 0, by_bucket: {} }
     emit('cleaned')

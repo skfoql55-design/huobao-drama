@@ -2,9 +2,9 @@
   <section class="card svc-group media-relay-card">
     <div class="svc-group-head">
       <div class="svc-group-heading">
-        <span class="svc-group-title">{{ isZh ? '参考媒体云存储临时中转（S3 / R2 / OSS / COS）' : 'Cloud Media Relay (S3 / R2 / OSS / COS)' }}</span>
+        <span class="svc-group-title">{{ isZh ? '参考媒体云存储临时中转（S3 / R2 / OSS / COS）' : isKo ? '참조 미디어 클라우드 임시 중계 (S3 / R2 / OSS / COS)' : 'Cloud Media Relay (S3 / R2 / OSS / COS)' }}</span>
         <div class="svc-group-sub">
-          {{ isZh ? '桌面版或无公网 IP 环境下，自动将本地参考视频/音色按哈希去重上传并签发 2 小时预签名外链，打通全系多模态视频模型' : 'Automatically upload local reference video/audio to S3-compatible storage and sign 2h URLs when running without PUBLIC_BASE_URL' }}
+          {{ isZh ? '桌面版或无公网 IP 环境下，自动将本地参考视频/音色按哈希去重上传并签发 2 小时预签名外链，打通全系多模态视频模型' : isKo ? '데스크톱 버전이나 공인 IP가 없는 환경에서 로컬 참조 영상/음색을 해시 기준으로 중복 없이 업로드하고 2시간 유효한 서명 URL을 발급하여 모든 멀티모달 영상 모델에서 사용할 수 있게 합니다' : 'Automatically upload local reference video/audio to S3-compatible storage and sign 2h URLs when running without PUBLIC_BASE_URL' }}
         </div>
       </div>
       <label class="config-switch ml-auto">
@@ -15,10 +15,10 @@
 
     <div class="relay-body">
       <div class="relay-presets">
-        <span class="relay-preset-label">{{ isZh ? '厂商模板：' : 'Presets:' }}</span>
+        <span class="relay-preset-label">{{ isZh ? '厂商模板：' : isKo ? '제공업체 템플릿:' : 'Presets:' }}</span>
         <button type="button" class="btn btn-sm" @click="applyTemplate('r2')">Cloudflare R2</button>
-        <button type="button" class="btn btn-sm" @click="applyTemplate('oss')">{{ isZh ? '阿里云 OSS' : 'Aliyun OSS' }}</button>
-        <button type="button" class="btn btn-sm" @click="applyTemplate('cos')">{{ isZh ? '腾讯云 COS' : 'Tencent COS' }}</button>
+        <button type="button" class="btn btn-sm" @click="applyTemplate('oss')">{{ isZh ? '阿里云 OSS' : isKo ? 'Alibaba Cloud OSS' : 'Aliyun OSS' }}</button>
+        <button type="button" class="btn btn-sm" @click="applyTemplate('cos')">{{ isZh ? '腾讯云 COS' : isKo ? 'Tencent Cloud COS' : 'Tencent COS' }}</button>
       </div>
 
       <div class="relay-grid">
@@ -35,8 +35,8 @@
           <input v-model="form.bucket" class="input mono" placeholder="huobao-relay" />
         </label>
         <label class="relay-field">
-          <span>{{ isZh ? '自定义公开域名（可选）' : 'Public Domain (Optional)' }}</span>
-          <input v-model="form.public_base_url" class="input mono" :placeholder="isZh ? '留空则自动使用 S3 2小时预签名链接' : 'Leave blank to use 2h S3 presigned URLs'" />
+          <span>{{ isZh ? '自定义公开域名（可选）' : isKo ? '사용자 지정 공개 도메인 (선택)' : 'Public Domain (Optional)' }}</span>
+          <input v-model="form.public_base_url" class="input mono" :placeholder="isZh ? '留空则自动使用 S3 2小时预签名链接' : isKo ? '비워 두면 2시간 유효한 S3 서명 URL을 자동 사용합니다' : 'Leave blank to use 2h S3 presigned URLs'" />
         </label>
         <label class="relay-field">
           <span>AccessKey ID <b class="req">*</b></span>
@@ -48,7 +48,7 @@
             v-model="form.secret_access_key"
             type="password"
             class="input mono"
-            :placeholder="secretMasked ? `${secretMasked} (${isZh ? '留空保持不变' : 'Keep existing'})` : 'Secret Key'"
+            :placeholder="secretMasked ? `${secretMasked} (${isZh ? '留空保持不变' : isKo ? '비워 두면 유지' : 'Keep existing'})` : 'Secret Key'"
           />
         </label>
       </div>
@@ -59,16 +59,16 @@
 
       <div class="relay-foot">
         <span class="relay-hint">
-          {{ isZh ? '建议为目标 Bucket 配置前缀 huobao-relay/ 1 天自动过期的生命周期规则，零存储负担。' : 'Tip: Set a 1-day lifecycle expiration rule on prefix huobao-relay/ in your bucket.' }}
+          {{ isZh ? '建议为目标 Bucket 配置前缀 huobao-relay/ 1 天自动过期的生命周期规则，零存储负担。' : isKo ? '대상 버킷의 huobao-relay/ 접두사에 1일 자동 만료 수명 주기 규칙을 설정하면 저장 공간 부담이 없습니다.' : 'Tip: Set a 1-day lifecycle expiration rule on prefix huobao-relay/ in your bucket.' }}
         </span>
         <div class="relay-actions">
           <button type="button" class="btn btn-sm" :disabled="testing || saving" @click="testConnection">
             <Loader2 v-if="testing" :size="12" class="animate-spin" />
-            {{ isZh ? '测试连通性' : 'Test Relay' }}
+            {{ isZh ? '测试连通性' : isKo ? '연결 테스트' : 'Test Relay' }}
           </button>
           <button type="button" class="btn btn-primary btn-sm" :disabled="saving" @click="saveConfig">
             <Loader2 v-if="saving" :size="12" class="animate-spin" />
-            {{ isZh ? '保存中转配置' : 'Save' }}
+            {{ isZh ? '保存中转配置' : isKo ? '중계 설정 저장' : 'Save' }}
           </button>
         </div>
       </div>
@@ -86,6 +86,7 @@ import { toastError } from '~/composables/useToast'
 
 const { locale } = useI18n()
 const isZh = computed(() => String(locale.value || 'zh').startsWith('zh'))
+const isKo = computed(() => String(locale.value || '').startsWith('ko'))
 
 const saving = ref(false)
 const testing = ref(false)
@@ -151,7 +152,7 @@ async function saveConfig() {
     const saved = await storageAPI.saveRelay({ ...form })
     form.secret_access_key = ''
     secretMasked.value = saved?.secret_key_masked || secretMasked.value
-    toast.success(isZh.value ? '云存储临时中转配置已保存' : 'Cloud media relay saved')
+    toast.success(isZh.value ? '云存储临时中转配置已保存' : isKo.value ? '클라우드 임시 중계 설정이 저장되었습니다' : 'Cloud media relay saved')
   } catch (err) {
     toastError(err)
   } finally {

@@ -148,14 +148,14 @@ export function parseErrorDetail(err: unknown, opts?: { fallback?: string }): Pa
       summary: zh
         ? `参考素材链接不可达${fieldNote}，上游无法拉取参考图/媒体`
         : ko
-          ? `참조 소재 링크에 접근할 수 없습니다${fieldNote}. 업스트림에서 참조 이미지/미디어를 가져오지 못했습니다`
+          ? `참조 에셋 링크에 접근할 수 없습니다${fieldNote}. 업스트림에서 참조 이미지/미디어를 가져오지 못했습니다`
           : `Reference media URL unreachable${fieldNote}`,
       detail: detailText,
       code: displayCode,
       hint: zh
         ? '上游模型拉取参考素材超时或被拦截。建议重试、减少参考图数量，或在「设置 → 存储位置」配置稳定图床/云存储中转。'
         : ko
-          ? '업스트림 모델이 참조 소재를 가져오는 중 시간이 초과되었거나 차단되었습니다. 다시 시도하거나 참조 이미지 수를 줄이거나, 「설정 → 저장 위치」에서 안정적인 이미지 호스팅/클라우드 스토리지 중계를 설정하세요.'
+          ? '업스트림 모델이 참조 에셋을 가져오는 중 시간이 초과되었거나 차단되었습니다. 다시 시도하거나 참조 이미지 수를 줄이거나, 「설정 → 저장 위치」에서 안정적인 이미지 호스팅/클라우드 스토리지 중계를 설정하세요.'
           : 'Upstream model failed to fetch reference media. Retry, reduce references, or configure S3 media relay in Settings.',
     }
   }

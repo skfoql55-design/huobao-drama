@@ -35,7 +35,7 @@ db.update(schema.characters).set({ deletedAt: ts }).where(eq(schema.characters.i
 const sb = db.insert(schema.storyboards).values({ episodeId: ep.id, storyboardNumber: 1,
   description: '【镜头1】林小雨说：「早上好。」陈默点头。', atmosphere: '晨光', duration: 6, videoPrompt: '原提示词', ...timestamps }).returning().get()
 for (const c of [speaker, silent, noVoice, deleted]) db.insert(schema.storyboardCharacters).values({ storyboardId: sb.id, characterId: c.id }).run()
-const requestContext = buildAgentRequestContext({ dramaId: drama.id, episodeId: ep.id })
+const requestContext = buildAgentRequestContext({ dramaId: drama.id, episodeId: ep.id, language: 'zh' })
 const call = (name: keyof typeof storyboardTools, input: any) => (storyboardTools[name].execute as any)(input, { requestContext })
 const row = () => db.select().from(schema.storyboards).where(eq(schema.storyboards.id, sb.id)).get()!
 

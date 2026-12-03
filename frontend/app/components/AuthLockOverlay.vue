@@ -6,8 +6,8 @@
           <Lock :size="16" />
         </div>
         <div>
-          <div class="dialog-title">{{ isZh ? '实例访问保护' : 'Access Protected' }}</div>
-          <div class="auth-lock-sub">{{ isZh ? '当前服务已启用访问口令，请输入口令解锁工作台' : 'Enter the server access token to unlock Huobao Drama' }}</div>
+          <div class="dialog-title">{{ isZh ? '实例访问保护' : isKo ? '접근 보호' : 'Access Protected' }}</div>
+          <div class="auth-lock-sub">{{ isZh ? '当前服务已启用访问口令，请输入口令解锁工作台' : isKo ? '이 서버는 액세스 토큰으로 보호되어 있습니다. 토큰을 입력해 워크벤치를 잠금 해제하세요' : 'Enter the server access token to unlock Huobao Drama' }}</div>
         </div>
       </div>
       <div class="dialog-body">
@@ -17,7 +17,7 @@
             type="password"
             class="input"
             autocomplete="current-password"
-            :placeholder="isZh ? '请输入 HUOBAO_ACCESS_TOKEN' : 'Access Token'"
+            :placeholder="isZh ? '请输入 HUOBAO_ACCESS_TOKEN' : isKo ? 'HUOBAO_ACCESS_TOKEN을 입력하세요' : 'Access Token'"
             autofocus
           />
         </label>
@@ -26,7 +26,7 @@
       <div class="dialog-foot">
         <button type="submit" class="btn btn-primary" :disabled="submitting || !tokenInput.trim()">
           <Loader2 v-if="submitting" :size="13" class="animate-spin" />
-          {{ isZh ? '解锁进入' : 'Unlock' }}
+          {{ isZh ? '解锁进入' : isKo ? '잠금 해제' : 'Unlock' }}
         </button>
       </div>
     </form>
@@ -41,6 +41,7 @@ import { authAPI } from '~/composables/useApi'
 
 const { locale } = useI18n()
 const isZh = computed(() => String(locale.value || 'zh').startsWith('zh'))
+const isKo = computed(() => String(locale.value || '').startsWith('ko'))
 
 const locked = ref(false)
 const tokenInput = ref('')
@@ -66,7 +67,7 @@ async function submitUnlock() {
     tokenInput.value = ''
     location.reload()
   } catch (err: any) {
-    errorMsg.value = err?.message || (isZh.value ? '口令校验失败' : 'Invalid access token')
+    errorMsg.value = err?.message || (isZh.value ? '口令校验失败' : isKo.value ? '토큰 확인에 실패했습니다' : 'Invalid access token')
   } finally {
     submitting.value = false
   }

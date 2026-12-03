@@ -633,8 +633,8 @@
                     <Link2 :size="12" />
                     <span>
                       {{ selectedVideoSbIds.length
-                        ? (locale.startsWith('zh') ? `批量绑定素材 (${selectedVideoSbIds.length} 镜)` : locale.startsWith('ko') ? `소재 일괄 연결 (샷 ${selectedVideoSbIds.length}개)` : `Batch Bind (${selectedVideoSbIds.length})`)
-                        : (locale.startsWith('zh') ? '批量绑定全集素材' : locale.startsWith('ko') ? '전체 샷 소재 일괄 연결' : 'Batch Bind Assets') }}
+                        ? (locale.startsWith('zh') ? `批量绑定素材 (${selectedVideoSbIds.length} 镜)` : locale.startsWith('ko') ? `에셋 일괄 연결 (샷 ${selectedVideoSbIds.length}개)` : `Batch Bind (${selectedVideoSbIds.length})`)
+                        : (locale.startsWith('zh') ? '批量绑定全集素材' : locale.startsWith('ko') ? '전체 샷 에셋 일괄 연결' : 'Batch Bind Assets') }}
                     </span>
                   </button>
                 </footer>
@@ -706,7 +706,7 @@
                           class="tag mono prompt-ref-count-tag"
                           :title="locale.startsWith('zh')
                             ? `已绑定 ${boundRefSlots.length} 项（本集共 ${refBindableAssets.length} 个素材，当前模型上限 ${refImageLimit} 张图）`
-                            : locale.startsWith('ko') ? `${boundRefSlots.length}개 연결됨 (이 화의 소재 ${refBindableAssets.length}개, 현재 모델 최대 이미지 ${refImageLimit}장)` : `${boundRefSlots.length} bound (${refBindableAssets.length} assets, max ${refImageLimit})`"
+                            : locale.startsWith('ko') ? `${boundRefSlots.length}개 연결됨 (이 화의 에셋 ${refBindableAssets.length}개, 현재 모델 최대 이미지 ${refImageLimit}장)` : `${boundRefSlots.length} bound (${refBindableAssets.length} assets, max ${refImageLimit})`"
                         >
                           {{ boundRefSlots.length }}/{{ refImageLimit }}
                         </span>
@@ -720,7 +720,7 @@
                           v-if="unboundMentionedAssets.length"
                           type="button"
                           class="btn btn-sm ref-sync-btn"
-                          :title="locale.startsWith('zh') ? '将提示词/描述中提及的未绑定素材一键绑定到本镜' : locale.startsWith('ko') ? '프롬프트/설명에 언급된 미연결 소재를 이 샷에 한 번에 연결' : 'Bind mentioned assets from prompt'"
+                          :title="locale.startsWith('zh') ? '将提示词/描述中提及的未绑定素材一键绑定到本镜' : locale.startsWith('ko') ? '프롬프트/설명에 언급된 미연결 에셋을 이 샷에 한 번에 연결' : 'Bind mentioned assets from prompt'"
                           @click="syncAllMentionedAssets"
                         >
                           <Sparkles :size="11" />
@@ -733,7 +733,7 @@
                           @click="openRefPickerModal"
                         >
                           <Plus :size="12" />
-                          {{ locale.startsWith('zh') ? '选择素材' : locale.startsWith('ko') ? '소재 선택' : 'Select Assets' }}
+                          {{ locale.startsWith('zh') ? '选择素材' : locale.startsWith('ko') ? '에셋 선택' : 'Select Assets' }}
                         </button>
                       </div>
                     </div>
@@ -859,11 +859,11 @@
                         v-if="refBindableAssets.length"
                         type="button"
                         class="prompt-ref-add-slot"
-                        :title="locale.startsWith('zh') ? '打开可视化选材面板' : locale.startsWith('ko') ? '소재 선택 패널 열기' : 'Open visual asset picker'"
+                        :title="locale.startsWith('zh') ? '打开可视化选材面板' : locale.startsWith('ko') ? '에셋 선택 패널 열기' : 'Open visual asset picker'"
                         @click="openRefPickerModal"
                       >
                         <Plus :size="16" />
-                        <span>{{ locale.startsWith('zh') ? '添加素材' : locale.startsWith('ko') ? '소재 추가' : 'Add' }}</span>
+                        <span>{{ locale.startsWith('zh') ? '添加素材' : locale.startsWith('ko') ? '에셋 추가' : 'Add' }}</span>
                       </button>
                     </div>
 
@@ -881,7 +881,7 @@
                         @click="openRefPickerModal"
                       >
                         <Plus :size="11" />
-                        {{ locale.startsWith('zh') ? '去选材' : locale.startsWith('ko') ? '소재 선택하기' : 'Pick Assets' }}
+                        {{ locale.startsWith('zh') ? '去选材' : locale.startsWith('ko') ? '에셋 선택하기' : 'Pick Assets' }}
                       </button>
                     </div>
                   </div>
@@ -1223,7 +1223,7 @@
         <div class="modal-dialog batch-bind-dialog">
           <div class="modal-head">
             <div>
-              <div class="modal-title">{{ locale.startsWith('zh') ? '批量绑定参考素材' : locale.startsWith('ko') ? '참조 소재 일괄 연결' : 'Batch Bind Reference Assets' }}</div>
+              <div class="modal-title">{{ locale.startsWith('zh') ? '批量绑定参考素材' : locale.startsWith('ko') ? '참조 에셋 일괄 연결' : 'Batch Bind Reference Assets' }}</div>
               <div class="modal-sub">
                 {{ locale.startsWith('zh')
                   ? `将应用到 ${batchBindTargetSbs.length} 个分镜（${batchBindSummaryLabel}）`
@@ -3762,7 +3762,7 @@ async function clearShotBindings() {
   sb.characterStylings = {}
   try {
     await storyboardAPI.update(sb.id, payload)
-    toast.success(locale.value.startsWith('zh') ? '已清空本镜参考素材' : locale.value.startsWith('ko') ? '이 샷의 참조 소재를 모두 해제했습니다' : 'Cleared shot references')
+    toast.success(locale.value.startsWith('zh') ? '已清空本镜参考素材' : locale.value.startsWith('ko') ? '이 샷의 참조 에셋을 모두 해제했습니다' : 'Cleared shot references')
   } catch (e) {
     toastError(e)
   }
@@ -3847,7 +3847,7 @@ function syncAllMentionedAssets() {
   if (nextSceneId !== (sb.scene_id || sb.sceneId || null)) updateField(sb, 'scene_id', nextSceneId)
   if (nextCharIds.length !== getStoryboardCharacterIds(sb).length) updateField(sb, 'character_ids', nextCharIds)
   if (nextPropIds.length !== getStoryboardPropIds(sb).length) updateField(sb, 'prop_ids', nextPropIds)
-  toast.success(locale.value.startsWith('zh') ? `已自动补绑 ${changed} 个提及素材` : locale.value.startsWith('ko') ? `언급된 소재 ${changed}개를 자동 연결했습니다` : `Bound ${changed} mentioned asset(s)`)
+  toast.success(locale.value.startsWith('zh') ? `已自动补绑 ${changed} 个提及素材` : locale.value.startsWith('ko') ? `언급된 에셋 ${changed}개를 자동 연결했습니다` : `Bound ${changed} mentioned asset(s)`)
 }
 
 function insertAssetMention(asset) {
@@ -3955,7 +3955,7 @@ async function applyBatchBind() {
     batchBind.value.open = false
     toast.success(locale.value.startsWith('zh')
       ? `已更新 ${targets.length} 个分镜的参考素材绑定`
-      : locale.value.startsWith('ko') ? `샷 ${targets.length}개의 참조 소재 연결을 업데이트했습니다` : `Updated bindings on ${targets.length} shot(s)`)
+      : locale.value.startsWith('ko') ? `샷 ${targets.length}개의 참조 에셋 연결을 업데이트했습니다` : `Updated bindings on ${targets.length} shot(s)`)
   } catch (e) {
     toastError(e)
   } finally {

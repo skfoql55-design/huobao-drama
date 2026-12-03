@@ -163,7 +163,9 @@ function stageLabel(stage?: string) {
   const zh = locale.value.startsWith('zh')
   const map: Record<string, string> = zh
     ? { queued: '排队阶段', submitting: '提交阶段', polling: '上游生成阶段', transferring: '下载落盘阶段' }
-    : { queued: 'Queued', submitting: 'Submitting', polling: 'Upstream Polling', transferring: 'Downloading' }
+    : locale.value.startsWith('ko')
+      ? { queued: '대기 단계', submitting: '제출 단계', polling: '업스트림 생성 단계', transferring: '다운로드 저장 단계' }
+      : { queued: 'Queued', submitting: 'Submitting', polling: 'Upstream Polling', transferring: 'Downloading' }
   return map[stage] || stage
 }
 

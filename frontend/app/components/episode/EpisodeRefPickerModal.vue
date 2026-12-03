@@ -5,13 +5,13 @@
       <header class="dialog-head ref-picker-head">
         <div class="ref-picker-head-title">
           <div class="dialog-title ref-picker-title-row">
-            <span>{{ isZh ? '选择本镜参考素材' : 'Select Reference Assets' }}</span>
+            <span>{{ isZh ? '选择本镜参考素材' : isKo ? '이 샷의 참조 에셋 선택' : 'Select Reference Assets' }}</span>
             <span v-if="shotNumber" class="tag mono">#{{ String(shotNumber).padStart(2, '0') }}</span>
           </div>
           <div class="ref-picker-sub">
             {{ isZh
               ? `已绑定 ${boundSlots.length} 项（当前模型上限 ${refLimit} 张参考图）· 点击卡片即可连续勾选或取消`
-              : `${boundSlots.length} bound (max ${refLimit} images) · Click cards to toggle` }}
+              : isKo ? `${boundSlots.length}개 연결됨(현재 모델 참조 이미지 최대 ${refLimit}장) · 카드를 클릭해 연속 선택하거나 해제하세요` : `${boundSlots.length} bound (max ${refLimit} images) · Click cards to toggle` }}
           </div>
         </div>
         <button type="button" class="btn btn-ghost btn-icon btn-sm" :aria-label="t('common.close')" @click="emit('close')">
@@ -42,7 +42,7 @@
             v-model="searchQuery"
             type="text"
             class="input ref-picker-search-input"
-            :placeholder="isZh ? '搜索角色 / 场景 / 道具名称...' : 'Search assets...'"
+            :placeholder="isZh ? '搜索角色 / 场景 / 道具名称...' : isKo ? '캐릭터 / 장면 / 소품 이름 검색...' : 'Search assets...'"
           />
           <button v-if="searchQuery" type="button" class="ref-picker-search-clear" @click="searchQuery = ''">
             <X :size="12" />
@@ -54,7 +54,7 @@
       <div v-if="unboundMentioned.length" class="ref-picker-mention-bar">
         <span class="ref-picker-mention-label">
           <Sparkles :size="12" />
-          {{ isZh ? '提示词中提及但未绑定：' : 'Mentioned in prompt:' }}
+          {{ isZh ? '提示词中提及但未绑定：' : isKo ? '프롬프트에 언급되었지만 미연결:' : 'Mentioned in prompt:' }}
         </span>
         <div class="ref-picker-mention-pills">
           <button
@@ -69,7 +69,7 @@
           </button>
         </div>
         <button type="button" class="btn btn-sm ref-sync-btn ref-picker-sync-all" @click="emit('sync-mentioned')">
-          {{ isZh ? `一键补绑 (${unboundMentioned.length})` : `Bind All (${unboundMentioned.length})` }}
+          {{ isZh ? `一键补绑 (${unboundMentioned.length})` : isKo ? `모두 연결 (${unboundMentioned.length})` : `Bind All (${unboundMentioned.length})` }}
         </button>
       </div>
 
@@ -105,10 +105,10 @@
                 v-if="asset.bound && asset.ready && orderOf(asset)"
                 :class="['ref-picker-badge', 'is-order', 'is-' + asset.kind, 'mono']"
               >
-                {{ isZh ? `图${orderOf(asset)}` : `#${orderOf(asset)}` }}
+                {{ isZh ? `图${orderOf(asset)}` : isKo ? `이미지${orderOf(asset)}` : `#${orderOf(asset)}` }}
               </span>
               <span v-else-if="asset.bound && !asset.ready" class="ref-picker-badge is-pending mono">
-                {{ isZh ? '待图' : 'Pending' }}
+                {{ isZh ? '待图' : isKo ? '이미지 대기' : 'Pending' }}
               </span>
               <span v-else :class="['ref-picker-badge', 'is-kind', 'is-' + asset.kind]">
                 {{ asset.typeLabel }}
@@ -125,7 +125,7 @@
                   v-if="asset.ready"
                   type="button"
                   class="ref-picker-mini-act"
-                  :title="isZh ? '查看大图' : 'Preview image'"
+                  :title="isZh ? '查看大图' : isKo ? '크게 보기' : 'Preview image'"
                   @click.stop="emit('preview', { src: assetImageSrc({ imageUrl: asset.imageUrl }), title: `${asset.name} ${asset.typeLabel}` })"
                 >
                   <Maximize2 :size="11" />
@@ -133,7 +133,7 @@
                 <button
                   type="button"
                   class="ref-picker-mini-act"
-                  :title="isZh ? `插入 @${asset.mentionValue} 到提示词` : `Insert @${asset.mentionValue}`"
+                  :title="isZh ? `插入 @${asset.mentionValue} 到提示词` : isKo ? `프롬프트에 @${asset.mentionValue} 삽입` : `Insert @${asset.mentionValue}`"
                   @click.stop="emit('insert-mention', asset)"
                 >
                   <AtSign :size="11" />
@@ -174,11 +174,11 @@
         <div v-else class="ref-picker-empty-state">
           <div class="ref-picker-empty-title">
             {{ assets.length
-              ? (isZh ? '没有匹配的素材' : 'No matching assets')
+              ? (isZh ? '没有匹配的素材' : isKo ? '일치하는 에셋이 없습니다' : 'No matching assets')
               : t('episode.ref.empty') }}
           </div>
           <button v-if="searchQuery || activeCategory !== 'all'" type="button" class="btn btn-sm" @click="resetFilters">
-            {{ isZh ? '重置筛选' : 'Reset filters' }}
+            {{ isZh ? '重置筛选' : isKo ? '필터 초기화' : 'Reset filters' }}
           </button>
         </div>
       </div>
@@ -192,13 +192,13 @@
               :key="slot.key"
               :class="['ref-picker-selected-pill', 'is-' + slot.kind]"
             >
-              <b class="mono">{{ slot.ready && slot.refOrder ? `图${slot.refOrder}` : '待' }}</b>
+              <b class="mono">{{ slot.ready && slot.refOrder ? (isZh ? `图${slot.refOrder}` : isKo ? `이미지${slot.refOrder}` : `#${slot.refOrder}`) : (isZh ? '待' : isKo ? '대기' : '…') }}</b>
               <span class="truncate">{{ slot.displayName }}</span>
             </span>
             <span v-if="boundSlots.length > 6" class="ref-picker-selected-more mono">+{{ boundSlots.length - 6 }}</span>
           </div>
           <span v-else class="ref-picker-foot-hint">
-            {{ isZh ? '点击上方素材卡片即可添加到本镜' : 'Click any card above to bind' }}
+            {{ isZh ? '点击上方素材卡片即可添加到本镜' : isKo ? '위의 에셋 카드를 클릭하면 이 샷에 추가됩니다' : 'Click any card above to bind' }}
           </span>
         </div>
 
@@ -209,16 +209,16 @@
             class="btn btn-sm btn-ghost ref-picker-clear-btn"
             @click="emit('clear-all')"
           >
-            {{ isZh ? '清空本镜' : 'Clear Shot' }}
+            {{ isZh ? '清空本镜' : isKo ? '이 샷 비우기' : 'Clear Shot' }}
           </button>
           <button type="button" class="btn btn-sm" @click="emit('open-batch-bind')">
             <Link2 :size="12" />
             {{ selectedBatchCount
-              ? (isZh ? `批量应用 (${selectedBatchCount} 镜)` : `Batch (${selectedBatchCount})`)
-              : (isZh ? '批量绑定' : 'Batch Bind') }}
+              ? (isZh ? `批量应用 (${selectedBatchCount} 镜)` : isKo ? `일괄 적용 (${selectedBatchCount}샷)` : `Batch (${selectedBatchCount})`)
+              : (isZh ? '批量绑定' : isKo ? '일괄 연결' : 'Batch Bind') }}
           </button>
           <button type="button" class="btn btn-primary btn-sm" @click="emit('close')">
-            {{ isZh ? '完成' : 'Done' }}
+            {{ isZh ? '完成' : isKo ? '완료' : 'Done' }}
           </button>
         </div>
       </footer>
@@ -257,6 +257,7 @@ const emit = defineEmits([
 
 const { t, locale } = useI18n()
 const isZh = computed(() => locale.value.startsWith('zh'))
+const isKo = computed(() => String(locale.value || '').startsWith('ko'))
 
 const activeCategory = ref('all') // 'all' | 'scene' | 'character' | 'prop' | 'bound'
 const searchQuery = ref('')
@@ -301,13 +302,13 @@ const categoryTabs = computed(() => {
   const list = props.assets
   const countOf = (kind) => list.filter(a => a.kind === kind).length
   const tabs = [
-    { value: 'all', label: isZh.value ? '全部' : 'All', count: list.length },
+    { value: 'all', label: isZh.value ? '全部' : isKo.value ? '전체' : 'All', count: list.length },
     { value: 'scene', label: t('common.scene'), count: countOf('scene') },
     { value: 'character', label: t('common.role'), count: countOf('character') },
     { value: 'prop', label: t('common.prop'), count: countOf('prop') },
   ]
   if (props.boundSlots.length > 0) {
-    tabs.push({ value: 'bound', label: isZh.value ? '已选' : 'Selected', count: props.boundSlots.length })
+    tabs.push({ value: 'bound', label: isZh.value ? '已选' : isKo.value ? '선택됨' : 'Selected', count: props.boundSlots.length })
   }
   return tabs
 })

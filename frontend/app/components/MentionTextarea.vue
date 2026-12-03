@@ -34,7 +34,7 @@
                 <component v-else :is="groupIcon(opt.kind)" :size="12" :stroke-width="2" />
               </span>
               <span class="mention-name">{{ opt.trigger || '@' }}{{ opt.label }}</span>
-              <span v-if="opt.unbound" class="mention-unbound-tag">{{ opt.unboundLabel || '选中即绑' }}</span>
+              <span v-if="opt.unbound" class="mention-unbound-tag">{{ opt.unboundLabel || (isZh ? '选中即绑' : isKo ? '선택 시 연결' : 'Auto-bind') }}</span>
               <span v-else class="mention-type">{{ opt.group }}</span>
             </button>
           </template>
@@ -51,7 +51,9 @@ import { User, MapPin, Package, AudioLines } from 'lucide-vue-next'
 import { useI18n } from 'vue-i18n'
 import { mentionToken, mentionEntries, activeMentionAt, highlightMentions, mentionDeletionRange } from '../utils/prompt-mentions.js'
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
+const isZh = computed(() => String(locale.value || 'zh').startsWith('zh'))
+const isKo = computed(() => String(locale.value || '').startsWith('ko'))
 
 // 无图资产在下拉中显示分组图标兜底（场景=定位、道具=包裹、角色=人物）——按 kind code 判断，不依赖显示文案
 const groupIcon = (kind) => (kind === 'voice' ? AudioLines : kind === 'scene' ? MapPin : kind === 'prop' ? Package : User)

@@ -121,7 +121,7 @@
         <div class="batch-video-row"><span>{{ t('episode.vid.confirmModel') }}</span><strong>{{ effectiveVideoModelLabel || t('episode.vid.defaultModel') }}</strong></div>
         <div class="batch-video-row"><span>{{ t('episode.vid.confirmResolution') }}</span><strong>{{ episodeResolutionLabel }}</strong></div>
         <div v-if="batchVideoEstimate" class="batch-video-row">
-          <span>Firemux 预估费用</span>
+          <span>{{ isZh ? 'Firemux 预估费用' : isKo ? 'Firemux 예상 비용' : 'Firemux estimated cost' }}</span>
           <strong class="mono" style="color:var(--accent-text, var(--accent))">{{ batchVideoEstimate.label }}</strong>
         </div>
         <p class="batch-video-note">{{ t('episode.vid.confirmNote') }}</p>
@@ -165,7 +165,9 @@ defineEmits<{
   (e: 'confirmBatchVideos'): void
 }>()
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
+const isZh = computed(() => String(locale.value || 'zh').startsWith('zh'))
+const isKo = computed(() => String(locale.value || '').startsWith('ko'))
 
 const shotVideoUrl = computed(() => {
   const s = props.previewShot

@@ -2,7 +2,7 @@
   <section class="ws-card ws-takes-card">
     <header class="nle-inspector-tabs ws-takes-head">
       <div class="nle-card-heading">
-        <span class="video-inspector-label">{{ isZh ? '生成版本' : 'Takes' }}</span>
+        <span class="video-inspector-label">{{ isZh ? '生成版本' : isKo ? '생성 버전' : 'Takes' }}</span>
         <span class="tag mono">{{ displayTakes.length }}</span>
       </div>
       <span class="ws-takes-spec-pill mono">{{ aspectRatio }} · {{ resolutionShort }}</span>
@@ -14,10 +14,10 @@
         <span class="ws-take-fail-text truncate" :title="failMessage">{{ failMessage }}</span>
         <div class="ws-take-fail-actions">
           <button v-if="canRecover" type="button" class="ws-take-use-btn" @click="emit('recover')">
-            {{ isZh ? '恢复' : 'Recover' }}
+            {{ isZh ? '恢复' : isKo ? '복구' : 'Recover' }}
           </button>
           <button type="button" class="ws-take-ghost-btn" @click="emit('copy-diagnostics')">
-            {{ isZh ? '诊断' : 'Diag' }}
+            {{ isZh ? '诊断' : isKo ? '진단' : 'Diag' }}
           </button>
         </div>
       </div>
@@ -33,7 +33,7 @@
           }]"
           role="button"
           tabindex="0"
-          :title="formatHistoryTime(takeCreatedAt(h)) || (isZh ? '当前成片' : 'Main clip')"
+          :title="formatHistoryTime(takeCreatedAt(h)) || (isZh ? '当前成片' : isKo ? '현재 완성 영상' : 'Main clip')"
           @click="emit('preview-take', h)"
           @keydown.enter.prevent="emit('preview-take', h)"
         >
@@ -55,10 +55,11 @@
             />
             <span class="ws-take-ver mono">v{{ displayTakes.length - hi }}</span>
             <span v-if="isMainTake(h)" class="ws-take-badge is-current">
-              {{ isZh ? '当前' : 'Main' }}
+              {{ isZh ? '当前' : isKo ? '현재' : 'Main' }}
+ : 'Main' }}
             </span>
             <span v-else-if="previewVideoUrl && previewVideoUrl === takePath(h)" class="ws-take-badge is-viewing">
-              {{ isZh ? '预览' : 'View' }}
+              {{ isZh ? '预览' : isKo ? '미리보기' : 'View' }}
             </span>
             <button
               v-if="!isMainTake(h) && !h.isSyntheticMain"
@@ -72,14 +73,14 @@
           </div>
 
           <div class="ws-take-tile-meta">
-            <span class="ws-take-time mono">{{ shortTime(takeCreatedAt(h)) || (isZh ? '主成片' : 'Main') }}</span>
+            <span class="ws-take-time mono">{{ shortTime(takeCreatedAt(h)) || (isZh ? '主成片' : isKo ? '메인 영상' : 'Main') }}</span>
             <button
               v-if="!isMainTake(h) && !h.isSyntheticMain"
               type="button"
               class="ws-take-use-btn"
               @click.stop="emit('use-take', h)"
             >
-              {{ isZh ? '选用' : 'Use' }}
+              {{ isZh ? '选用' : isKo ? '사용' : 'Use' }}
             </button>
           </div>
         </div>
@@ -88,7 +89,7 @@
       <!-- Compact Single-Line Empty State -->
       <div v-else class="ws-takes-empty-row">
         <Film :size="14" :stroke-width="1.6" />
-        <span>{{ isZh ? '暂无生成版本 · 生成后可在此对比切换成片' : 'No takes yet · Generated clips appear here' }}</span>
+        <span>{{ isZh ? '暂无生成版本 · 生成后可在此对比切换成片' : isKo ? '생성 버전이 없습니다 · 생성 후 여기에서 비교하고 전환할 수 있습니다' : 'No takes yet · Generated clips appear here' }}</span>
       </div>
     </div>
   </section>
@@ -123,6 +124,7 @@ const emit = defineEmits([
 
 const { t, locale } = useI18n()
 const isZh = computed(() => locale.value.startsWith('zh'))
+const isKo = computed(() => String(locale.value || '').startsWith('ko'))
 
 function takePath(t) {
   return t?.local_path || t?.localPath || t?.result_url || t?.resultUrl || ''

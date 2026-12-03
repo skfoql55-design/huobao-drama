@@ -4,15 +4,15 @@
       <header class="dialog-head">
         <div>
           <h2 class="dialog-title">
-            {{ isZh ? (type === 'storyboards' ? '分镜历史版本快照' : '剧本历史版本快照') : (type === 'storyboards' ? 'Storyboard Snapshots' : 'Script Snapshots') }}
+            {{ isZh ? (type === 'storyboards' ? '分镜历史版本快照' : '剧本历史版本快照') : isKo ? (type === 'storyboards' ? '스토리보드 버전 스냅샷' : '대본 버전 스냅샷') : (type === 'storyboards' ? 'Storyboard Snapshots' : 'Script Snapshots') }}
           </h2>
           <div class="snapshot-sub">
-            {{ isZh ? 'AI 覆盖改写或重拆整集前会自动创建备份（最多保留最近 10 版），回滚前也会自动保存当前状态' : 'Auto-saved before AI overwrites (keeps latest 10). Restoring also backs up current state.' }}
+            {{ isZh ? 'AI 覆盖改写或重拆整集前会自动创建备份（最多保留最近 10 版），回滚前也会自动保存当前状态' : isKo ? 'AI가 덮어쓰거나 전체를 다시 분해하기 전에 자동으로 백업됩니다(최근 10개 보관). 복원 전에도 현재 상태가 자동 저장됩니다' : 'Auto-saved before AI overwrites (keeps latest 10). Restoring also backs up current state.' }}
           </div>
         </div>
         <button class="btn btn-sm ml-auto" :disabled="creating" @click="saveManualSnapshot">
           <Loader2 v-if="creating" :size="12" class="animate-spin" />
-          {{ isZh ? '保存当前快照' : 'Save Snapshot' }}
+          {{ isZh ? '保存当前快照' : isKo ? '현재 스냅샷 저장' : 'Save Snapshot' }}
         </button>
         <button class="btn btn-ghost btn-icon" @click="$emit('close')">
           <X :size="14" />
@@ -24,15 +24,15 @@
           <Loader2 :size="18" class="animate-spin" />
         </div>
         <div v-else-if="!items.length" class="snapshot-empty">
-          {{ isZh ? '暂无历史快照记录' : 'No snapshots yet' }}
+          {{ isZh ? '暂无历史快照记录' : isKo ? '스냅샷 기록이 없습니다' : 'No snapshots yet' }}
         </div>
         <div v-else class="snapshot-list">
           <div v-for="item in items" :key="item.id" class="snapshot-item">
             <div class="snapshot-main">
               <div class="snapshot-line">
-                <strong>{{ item.label || (isZh ? '自动快照' : 'Auto Snapshot') }}</strong>
+                <strong>{{ item.label || (isZh ? '自动快照' : isKo ? '자동 스냅샷' : 'Auto Snapshot') }}</strong>
                 <span class="tag mono">
-                  {{ type === 'storyboards' ? (isZh ? `${item.count} 镜` : `${item.count} shots`) : (isZh ? `${item.count} 字` : `${item.count} chars`) }}
+                  {{ type === 'storyboards' ? (isZh ? `${item.count} 镜` : isKo ? `${item.count}샷` : `${item.count} shots`) : (isZh ? `${item.count} 字` : isKo ? `${item.count}자` : `${item.count} chars`) }}
                 </span>
                 <span class="snapshot-time mono">{{ formatTime(item.created_at) }}</span>
               </div>
@@ -44,7 +44,7 @@
               @click="restore(item.id)"
             >
               <Loader2 v-if="restoringId === item.id" :size="11" class="animate-spin" />
-              {{ isZh ? '回滚到此版' : 'Restore' }}
+              {{ isZh ? '回滚到此版' : isKo ? '이 버전으로 복원' : 'Restore' }}
             </button>
           </div>
         </div>
@@ -74,6 +74,7 @@ const emit = defineEmits<{
 
 const { locale } = useI18n()
 const isZh = computed(() => String(locale.value || 'zh').startsWith('zh'))
+const isKo = computed(() => String(locale.value || '').startsWith('ko'))
 
 const loading = ref(false)
 const creating = ref(false)
@@ -105,8 +106,8 @@ async function saveManualSnapshot() {
   if (!props.episodeId || creating.value) return
   creating.value = true
   try {
-    await episodeAPI.createSnapshot(props.episodeId, props.type, isZh.value ? '手动保存版本' : 'Manual snapshot')
-    toast.success(isZh.value ? '已保存当前版本快照' : 'Snapshot saved')
+    await episodeAPI.createSnapshot(props.episodeId, props.type, isZh.value ? '手动保存版本' : isKo.value ? '수동 저장 버전' : 'Manual snapshot')
+    toast.success(isZh.value ? '已保存当前版本快照' : isKo.value ? '현재 버전 스냅샷을 저장했습니다' : 'Snapshot saved')
     await loadList()
   } catch (err) {
     toastError(err)
@@ -120,7 +121,7 @@ async function restore(snapshotId: number) {
   restoringId.value = snapshotId
   try {
     await episodeAPI.restoreSnapshot(props.episodeId, snapshotId)
-    toast.success(isZh.value ? '已回滚至所选历史版本' : 'Snapshot restored')
+    toast.success(isZh.value ? '已回滚至所选历史版本' : isKo.value ? '선택한 버전으로 복원했습니다' : 'Snapshot restored')
     emit('restored')
     emit('close')
   } catch (err) {
