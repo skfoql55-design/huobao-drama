@@ -998,5 +998,11 @@
     "comedy": "Comedy",
     "family": "Family · Drama",
     "hint": "The AI shapes each episode's structure and cliffhanger to the genre"
+  },
+  "episodeFormat": {
+    "label": "Episode length",
+    "standard": "Standard (3–8 min per episode)",
+    "short": "Short (1–2 min per episode, vertical)",
+    "hint": "Short mode writes each episode at 1–2 minutes like overseas micro-dramas, ending every episode on a cliffhanger"
   }
 }

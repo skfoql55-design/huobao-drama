@@ -13,6 +13,9 @@
         <div class="head-genre" :title="t('genre.hint')">
           <BaseSelect :model-value="drama.genre || ''" :options="genreOptions" :searchable="false" @update:model-value="setGenre" />
         </div>
+        <div class="head-genre" :title="t('episodeFormat.hint')">
+          <BaseSelect :model-value="drama.episode_format || 'standard'" :options="episodeFormatOptions" :searchable="false" @update:model-value="setEpisodeFormat" />
+        </div>
         <div class="page-meta">
           <span class="meta-item">
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
@@ -572,13 +575,26 @@ import { toastError } from '~/composables/useToast'
 import { useI18n } from 'vue-i18n'
 import { dramaAPI, episodeAPI, characterAPI, sceneAPI, propAPI, uploadAPI } from '~/composables/useApi'
 import BaseSelect from '~/components/BaseSelect.vue'
-import { useGenreOptions } from '~/composables/genres'
+import { useEpisodeFormatOptions, useGenreOptions } from '~/composables/genres'
 
 const { t, locale } = useI18n()
 
 const route = useRoute()
 const drama = ref(null)
 const genreOptions = useGenreOptions()
+const episodeFormatOptions = useEpisodeFormatOptions()
+
+async function setEpisodeFormat(format) {
+  if (!drama.value || (drama.value.episode_format || 'standard') === format) return
+  const prev = drama.value.episode_format
+  drama.value.episode_format = format
+  try {
+    await dramaAPI.update(dramaId, { episode_format: format })
+  } catch (e) {
+    drama.value.episode_format = prev
+    toastError(e)
+  }
+}
 
 async function setGenre(genre) {
   if (!drama.value || (drama.value.genre || '') === genre) return

@@ -146,3 +146,32 @@ test('rewrite_to_screenplay also returns series context and no hardcoded Chinese
   assert.equal(result.previous_episode_ending, '## S01 | 실내 · 카페 | 낮\n차유경: (웃으며) 궁금한 게 많네요.')
   assert.doesNotMatch(String(result.instruction), /内景|外景/)
 })
+
+test('short episode format reaches the rewriter and every skill/prompt has short-episode rules', async () => {
+  const series = db.insert(schema.dramas).values({
+    title: 'Micro drama', genre: 'revenge', episodeFormat: 'short', createdAt: timestamp, updatedAt: timestamp,
+  }).returning().get()
+  const ep = db.insert(schema.episodes).values({
+    dramaId: series.id, episodeNumber: 1, title: '1화', content: '원문', createdAt: timestamp, updatedAt: timestamp,
+  }).returning().get()
+  const rc = new RequestContext(); rc.set('episodeId', ep.id)
+  for (const tool of [scriptTools.readEpisodeScript, scriptTools.rewriteToScreenplay]) {
+    const result = await tool.execute!({}, { requestContext: rc }) as Record<string, unknown>
+    assert.equal(result.episode_format, 'short')
+  }
+  const standard = db.insert(schema.dramas).values({ title: 'Standard', createdAt: timestamp, updatedAt: timestamp }).returning().get()
+  const stdEp = db.insert(schema.episodes).values({
+    dramaId: standard.id, episodeNumber: 1, title: '1화', content: '원문', createdAt: timestamp, updatedAt: timestamp,
+  }).returning().get()
+  const rc2 = new RequestContext(); rc2.set('episodeId', stdEp.id)
+  const std = await scriptTools.readEpisodeScript.execute!({}, { requestContext: rc2 }) as Record<string, unknown>
+  assert.ok(!('episode_format' in std))
+
+  for (const suffix of ['', '.en', '.ja', '.ko']) {
+    const skill = readFileSync(new URL(`../workspace/skills/script-rewriter/SKILL${suffix}.md`, import.meta.url), 'utf8')
+    const prompt = readFileSync(new URL(`../workspace/prompts/script_rewriter${suffix}.md`, import.meta.url), 'utf8')
+    assert.match(skill, /episode_format: 'short'/, `SKILL${suffix}`)
+    assert.match(skill, /60[-〜]120/, `SKILL${suffix}`)
+    assert.match(prompt, /episode_format/, `prompt${suffix}`)
+  }
+})

@@ -50,6 +50,11 @@ app.get('/', async (c) => {
   })
 })
 
+/** Only 'short' switches the rewriter to micro-drama rules; anything else is the standard format. */
+function normalizeEpisodeFormat(value: unknown): 'standard' | 'short' {
+  return value === 'short' ? 'short' : 'standard'
+}
+
 // POST /dramas - Create drama
 app.post('/', async (c) => {
   const body = await c.req.json()
@@ -58,6 +63,7 @@ app.post('/', async (c) => {
     title: body.title,
     description: body.description,
     genre: body.genre,
+    episodeFormat: normalizeEpisodeFormat(body.episode_format),
     style: body.style,
     aspectRatio: body.aspect_ratio || '16:9',
     tags: body.tags ? JSON.stringify(body.tags) : null,
@@ -121,6 +127,7 @@ app.put('/:id', async (c) => {
   if (body.title !== undefined) updates.title = body.title
   if (body.description !== undefined) updates.description = body.description
   if (body.genre !== undefined) updates.genre = body.genre
+  if (body.episode_format !== undefined) updates.episodeFormat = normalizeEpisodeFormat(body.episode_format)
   if (body.style !== undefined) updates.style = body.style
   if (body.aspect_ratio !== undefined) updates.aspectRatio = body.aspect_ratio
   if (body.status !== undefined) updates.status = body.status

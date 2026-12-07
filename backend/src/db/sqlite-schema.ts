@@ -12,6 +12,7 @@ export const sqliteSchemaStatements = [
     title TEXT NOT NULL,
     description TEXT,
     genre TEXT,
+    episode_format TEXT DEFAULT 'standard',
     style TEXT DEFAULT '3d',
     aspect_ratio TEXT DEFAULT '16:9',
     total_episodes INTEGER DEFAULT 1,
@@ -422,6 +423,11 @@ export function initSqliteSchema(sqlite: Database.Database) {
   const characterColumns = new Set((sqlite.prepare('PRAGMA table_info(characters)').all() as { name: string }[]).map(c => c.name))
   for (const name of ['voice_audio_url', 'voice_audio_name']) {
     if (!characterColumns.has(name)) sqlite.exec(`ALTER TABLE characters ADD COLUMN ${name} TEXT`)
+  }
+  // 单集时长格式（standard/short）：旧库补充字段，默认 standard
+  const dramaColumns = new Set((sqlite.prepare('PRAGMA table_info(dramas)').all() as { name: string }[]).map(c => c.name))
+  if (!dramaColumns.has('episode_format')) {
+    sqlite.exec("ALTER TABLE dramas ADD COLUMN episode_format TEXT DEFAULT 'standard'")
   }
   // 分镜级角色造型卡选择：旧库补充可空 styling_id（NULL 代表使用角色默认主造型）
   const sbCharColumns = new Set((sqlite.prepare('PRAGMA table_info(storyboard_characters)').all() as { name: string }[]).map(c => c.name))

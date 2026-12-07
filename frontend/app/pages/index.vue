@@ -183,6 +183,11 @@
               <span class="field-hint">{{ t('genre.hint') }}</span>
             </label>
             <label class="field">
+              <span class="field-label">{{ t('episodeFormat.label') }}</span>
+              <BaseSelect :model-value="form.episode_format" :options="episodeFormatOptions" :searchable="false" @update:model-value="setEpisodeFormat" />
+              <span class="field-hint">{{ t('episodeFormat.hint') }}</span>
+            </label>
+            <label class="field">
               <span class="field-label">{{ t('index.createDialog.aspectRatio') }}</span>
               <BaseSelect v-model="form.aspect_ratio" :options="aspectRatioOptions" :placeholder="t('index.createDialog.aspectRatioPlaceholder')" :searchable="false" />
               <span class="field-hint">{{ t('index.createDialog.aspectRatioHint') }}</span>
@@ -224,7 +229,7 @@ import {
 import { dramaAPI, stylePresetAPI } from '~/composables/useApi'
 import { thumbOf, thumbFallback } from '~/composables/useMedia'
 import BaseSelect from '~/components/BaseSelect.vue'
-import { useGenreOptions } from '~/composables/genres'
+import { useEpisodeFormatOptions, useGenreOptions } from '~/composables/genres'
 import { startTour, autoTour } from '~/composables/useTour'
 
 const { t, locale } = useI18n()
@@ -255,8 +260,14 @@ const sortOptions = computed(() => ([
 const activeMenuId = ref(null)
 const dramaToDelete = ref(null)
 const deletingDrama = ref(false)
-const form = ref({ title: '', style: '', genre: '', aspect_ratio: '16:9' })
+const form = ref({ title: '', style: '', genre: '', episode_format: 'standard', aspect_ratio: '16:9' })
 const genreOptions = useGenreOptions()
+const episodeFormatOptions = useEpisodeFormatOptions()
+// Micro-drama episodes are watched vertically, so picking "short" also switches the ratio to 9:16.
+function setEpisodeFormat(value) {
+  form.value.episode_format = value
+  if (value === 'short') form.value.aspect_ratio = '9:16'
+}
 const stylePresets = ref([])
 const styleSelectOptions = computed(() => stylePresets.value.map(p => ({ label: p.name, value: p.value })))
 const selectedStyleDesc = computed(() => stylePresets.value.find(p => p.value === form.value.style)?.description || '')

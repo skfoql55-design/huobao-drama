@@ -48,6 +48,7 @@ async function seriesContext(ep: typeof schema.episodes.$inferSelect) {
   const previousScript = previous?.scriptContent?.trim()
   return {
     ...(drama?.genre ? { genre: drama.genre } : {}),
+    ...(drama?.episodeFormat === 'short' ? { episode_format: 'short' } : {}),
     episode_number: ep.episodeNumber,
     episode_count: siblings.length,
     ...(previousScript ? { previous_episode_ending: lastSceneOf(previousScript) } : {}),

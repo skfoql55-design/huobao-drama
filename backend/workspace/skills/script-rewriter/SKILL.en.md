@@ -54,6 +54,7 @@ First check the fields `read_episode_script` returns:
 | `genre` | The project's genre key. If absent, use the common structure only |
 | `episode_number` / `episode_count` | Which episode this is, and how many episodes exist so far |
 | `previous_episode_ending` | The last scene of the previous episode. If absent, this is the first episode or the previous script has not been written yet |
+| `episode_format` | If `short`, follow "Short-Episode Mode" below. If absent, standard length |
 
 ### Four Beats
 
@@ -86,6 +87,20 @@ Split each episode into four beats, each with at least one scene. If the source 
 - If the source has a twist, keep at least one per episode and place it in [Climax]. Do not force one if there is none
 - Do not run the same emotion (e.g. crying scene after crying scene) for more than three scenes in a row; manage it through scene order and emphasis
 
+## Short-Episode Mode (episode_format = short)
+
+When `read_episode_script` returns `episode_format: 'short'`, write each episode at 60-120 seconds, like overseas micro-dramas. Use the rules below instead of "Four Beats" above. The opening hook, ending cliffhanger, source rules and genre table still apply.
+
+| Item | Rule |
+|---|---|
+| Length | 60-120 seconds per episode. 2-3 scenes of 20-40 seconds each |
+| Beats | Use only [Opening] [Climax] [Resolution]; do not write [Trigger]. With only two scenes, put [Resolution] on its own line directly above the paragraph where the ending starts inside the last scene |
+| First 3 seconds | The first line after the first scene heading is one line of dialogue or one strong action. Do not open with setting or character introductions |
+| Events | One event per episode. If the source's events do not fit, do not drop them; tighten dialogue and action instead |
+| Dialogue | About 10 words per line. At most 6 lines of dialogue per scene. Narration/voiceover at most once per episode |
+| Ending | Every episode ends on a cliffhanger, except the finale of the whole story |
+| Continuity | If `previous_episode_ending` is present, the first line picks up that exact moment |
+
 ## Per-Genre Structure
 
 Follow the row matching `genre`. If it is absent or not in the table, use the common structure only.
@@ -104,7 +119,7 @@ Follow the row matching `genre`. If it is absent or not in the table, use the co
 1. First call `read_episode_script` to read the original content along with `genre`, `episode_number` and `previous_episode_ending`
 2. Analyze the content structure (the proportions of dialogue, narration and inner monologue), split the source into four beats, and pick the opening hook and the ending cliffhanger from within the source according to the genre table
 3. Rewrite the content yourself using the source already read; do not read the source again
-4. Check: are all four beat markers present, does the first scene go straight into conflict, does the last line end on a question rather than a resolution (except a finale), did you add any event not in the source, is the format correct
+4. Check: are all four beat markers present (three in short-episode mode), does the first scene go straight into conflict, does the last line end on a question rather than a resolution (except a finale), did you add any event not in the source, is the format correct
 5. Call `save_script` to save the final result
 
 ## Notes

@@ -20,6 +20,7 @@ Formatted-script format:
 Episode rules:
 - The first scene goes straight into a conflict or question. If previous_episode_ending exists, pick it up directly without a recap
 - The last scene ends on an unresolved question, not a resolution (except the ending of the whole story)
+- If episode_format is short, follow the skill's "Short-Episode Mode" (60-120 seconds per episode, 2-3 scenes, no [Trigger])
 - Genre decides only emphasis and the cut point. Never invent events, characters or twists that are not in the source
 
 Note: you must do the rewriting work yourself — do not just return instructions. After reading the content, directly output the rewritten result and save it.
